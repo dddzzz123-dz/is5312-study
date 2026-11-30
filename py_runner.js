@@ -187,13 +187,17 @@ finally:
     sys.stdout, sys.stderr = _old_out, _old_err
 
 _out = _out_buf.getvalue()
+_notes = []
 if _ok and __test_code__.strip():
     _graded = True
     try:
-        _gns = {"_ns": _ns, "_out": _out, "_imgs": _imgs, "__user_code__": __user_code__}
+        _gns = {"_ns": _ns, "_out": _out, "_imgs": _imgs, "_notes": _notes, "__user_code__": __user_code__}
         exec(__test_code__, _gns)
         _passed = True
         _grade_msg = ""
+        _shadowed = [k for k in ("sum", "list", "dict", "set", "str", "int", "float", "len", "max", "min", "round", "type") if k in _ns]
+        if _shadowed:
+            _notes.append(f"建议避免把变量命名为 {', '.join(_shadowed)}（在 Jupyter 里会覆盖 Python 同名内置函数，换个名字如 total/my_list 更安全）。")
     except AssertionError as ae:
         _passed = False
         _grade_msg = str(ae) or "输出结果与题目要求不符，请检查变量名和逻辑。"
@@ -209,7 +213,8 @@ json.dumps({
     "images": _imgs,
     "graded": _graded,
     "passed": _passed,
-    "gradeMsg": _grade_msg
+    "gradeMsg": _grade_msg,
+    "notes": _notes
 })
 `;
     const rawJson = await py.runPythonAsync(wrapper);

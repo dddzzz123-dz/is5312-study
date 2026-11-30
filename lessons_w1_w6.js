@@ -88,7 +88,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 total_minutes = 135，分别计算完整小时数（存入 hours）与剩余分钟数（存入 minutes），最后打印 hours 和 minutes。",
           "starter": "# Write your complete code below (from defining total_minutes to printing output)\n",
           "solution": "# Step 1: Define total minutes\ntotal_minutes = 135\n\n# Step 2: Compute full hours and remaining minutes\nhours = total_minutes // 60\nminutes = total_minutes % 60\n\n# Step 3: Print the results\nprint(hours, minutes)",
-          "testCode": "assert \"hours\" in _ns, \"未找到变量 hours，请检查变量名拼写\"\nassert \"minutes\" in _ns, \"未找到变量 minutes，请检查变量名拼写\"\nassert _ns[\"hours\"] == 2 and type(_ns[\"hours\"]) is int, f\"hours 应为整数 2（请用整除 //），实际为 {_ns['hours']!r}\"\nassert _ns[\"minutes\"] == 15 and type(_ns[\"minutes\"]) is int, f\"minutes 应为整数 15（请用取余 %），实际为 {_ns['minutes']!r}\"",
+          "testCode": "if \"hours\" in _ns and \"minutes\" in _ns:\n    assert _ns[\"hours\"] == 2 and type(_ns[\"hours\"]) is int, f\"hours 应为整数 2（请用整除 //），实际为 {_ns['hours']!r}\"\n    assert _ns[\"minutes\"] == 15 and type(_ns[\"minutes\"]) is int, f\"minutes 应为整数 15（请用取余 %），实际为 {_ns['minutes']!r}\"\nelif \"2\" in _out.split() and \"15\" in _out.split():\n    _notes.append(\"计算和输出结果（2 和 15）正确！若考题指定了变量名 hours / minutes，考试时建议按要求赋值保留步骤分。\")\nelse:\n    assert False, f\"请计算 135 分钟对应的完整小时数 (2) 和剩余分钟数 (15) 并打印，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define total_minutes = 135. Compute the full hours (assign to hours) and remaining minutes (assign to minutes), then print hours and minutes.",
           "hint": "完整小时数用整除 // 60，剩余分钟数用取余 % 60。"
         }
@@ -126,7 +126,7 @@ const WEEKS_PART1 = [
           "prompt": "定义两个字符串变量 s1 = \"15.5\" 和 s2 = \"4.25\"，依次转为浮点数相加，并用 round() 保留 1 位小数存入 result，最后打印 result。",
           "starter": "# Write your complete code below (from defining s1, s2 to printing result)\n",
           "solution": "# Step 1: Define the two string variables\ns1 = \"15.5\"\ns2 = \"4.25\"\n\n# Step 2: Convert strings to float\nnum1 = float(s1)\nnum2 = float(s2)\n\n# Step 3: Add and round to 1 decimal place\ntotal = num1 + num2\nresult = round(total, 1)\n\n# Step 4: Print the result\nprint(result)",
-          "testCode": "assert \"result\" in _ns, \"未找到变量 result，请检查变量名拼写\"\nassert _ns[\"result\"] == 19.8, f\"result 应为 19.8，实际为 {_ns['result']!r}（类型：{type(_ns['result']).__name__}）\"",
+          "testCode": "if \"result\" in _ns:\n    assert _ns[\"result\"] == 19.8, f\"result 应为 19.8，实际为 {_ns['result']!r}（类型：{type(_ns['result']).__name__}）\"\nelif any(v == 19.8 for v in _ns.values()) or \"19.8\" in _out:\n    _notes.append(\"你的计算和输出（19.8）完全正确！若考题明确要求存入变量 result，考试时记得赋值保存步骤分。\")\nelse:\n    assert False, f\"期望得到结果 19.8，当前输出为: {_out.strip()!r}（请检查 float 转换与 round(..., 1)）\"",
           "enPrompt": "Define two string variables s1 = \"15.5\" and s2 = \"4.25\". Convert both to float, calculate their sum, round the result to 1 decimal place (assign to result), and print result.",
           "hint": "先分别用 float() 转换，再相加，最后用 round(total, 1) 取 1 位小数。"
         }
@@ -160,7 +160,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 earnings = 120000 和 cost = 80000，计算 roi = (earnings - cost) / cost，并用 f-string 精确打印：ROI: 50.00%",
           "starter": "# Write your complete code below (define earnings & cost, compute roi, and print)\n",
           "solution": "# Step 1: Define earnings and cost\nearnings = 120000\ncost = 80000\n\n# Step 2: Calculate ROI\nprofit = earnings - cost\nroi = profit / cost\n\n# Step 3: Format and print as percentage\noutput = f\"ROI: {roi:.2%}\"\nprint(output)",
-          "testCode": "assert \"roi\" in _ns, \"未找到变量 roi，请检查变量名拼写\"\nassert abs(float(_ns[\"roi\"]) - 0.5) < 1e-6, f\"roi 应为 0.5，实际为 {_ns['roi']!r}\"\nassert _out.strip() == \"ROI: 50.00%\", f\"期望打印 'ROI: 50.00%'，实际输出: {_out.strip()!r}\"",
+          "testCode": "assert _out.strip() == \"ROI: 50.00%\", f\"期望打印 'ROI: 50.00%'，实际输出: {_out.strip()!r}\"\nif \"roi\" not in _ns:\n    _notes.append(\"输出格式完全正确！建议把中间计算结果也存入变量 roi，方便考场拿步骤分。\")",
           "enPrompt": "Define earnings = 120000 and cost = 80000. Compute roi = (earnings - cost) / cost, then use an f-string to print the exact line: ROI: 50.00%",
           "hint": "百分比保留两位小数可使用 f\"{roi:.2%}\"。"
         }
@@ -214,7 +214,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 digits = \"8521234567\"，用切片构造变量 result = \"(852) 123-4567\"，再将 digits 反转存入 rev，最后打印 result。",
           "starter": "# Write your complete code below (define digits, slice into result & rev, and print)\n",
           "solution": "# Step 1: Define the digit string\ndigits = \"8521234567\"\n\n# Step 2: Slice into three parts\narea = digits[:3]\nmid = digits[3:6]\nlast = digits[6:]\n\n# Step 3: Build formatted phone string and reversed string\nresult = f\"({area}) {mid}-{last}\"\nrev = digits[::-1]\n\n# Step 4: Print the result\nprint(result)",
-          "testCode": "assert \"result\" in _ns, \"未找到变量 result，请检查变量名拼写\"\nassert _ns[\"result\"] == \"(852) 123-4567\", f\"result 应为 '(852) 123-4567'，实际为 {_ns['result']!r}\"\nassert \"rev\" in _ns, \"未找到变量 rev，请检查变量名拼写\"\nassert _ns[\"rev\"] == \"7654321258\", f\"rev 应为 '7654321258'，实际为 {_ns['rev']!r}\"",
+          "testCode": "_has_phone = (\"result\" in _ns and _ns[\"result\"] == \"(852) 123-4567\") or \"(852) 123-4567\" in _out or any(v == \"(852) 123-4567\" for v in _ns.values())\n_has_rev = (\"rev\" in _ns and _ns[\"rev\"] == \"7654321258\") or \"7654321258\" in _out or any(v == \"7654321258\" for v in _ns.values())\nassert _has_phone, f\"未得到格式化号码 '(852) 123-4567'，当前 result={_ns.get('result')!r}，输出={_out.strip()!r}\"\nassert _has_rev, f\"未得到反转字符串 '7654321258'（提示：用 digits[::-1]），当前 rev={_ns.get('rev')!r}\"\nif \"result\" not in _ns or \"rev\" not in _ns:\n    _notes.append(\"切片和反转结果都正确！考试时如题干指定了变量名 result / rev，记得按要求命名。\")",
           "enPrompt": "Define digits = \"8521234567\". Use string slicing to build result = \"(852) 123-4567\", reverse digits into rev, and print result.",
           "hint": "分三段切片 digits[:3]、digits[3:6]、digits[6:]，反转用 digits[::-1]。"
         }
@@ -256,7 +256,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 line = \"  HK,SZ,SH  \\n\"，先去掉首尾空白与换行，再按逗号拆分为列表 cities，最后用 \" / \" 拼接存入 joined 并打印。",
           "starter": "# Write your complete code below (from defining line to printing joined)\n",
           "solution": "# Step 1: Define the raw string\nline = \"  HK,SZ,SH  \\n\"\n\n# Step 2: Remove leading/trailing whitespace and newline\ncleaned = line.strip()\n\n# Step 3: Split by comma into a list\ncities = cleaned.split(\",\")\n\n# Step 4: Join with \" / \" and print\njoined = \" / \".join(cities)\nprint(joined)",
-          "testCode": "assert \"cities\" in _ns, \"未找到变量 cities，请检查变量名拼写\"\nassert _ns[\"cities\"] == [\"HK\", \"SZ\", \"SH\"], f\"cities 应为 ['HK', 'SZ', 'SH']，实际为 {_ns['cities']!r}\"\nassert \"joined\" in _ns, \"未找到变量 joined，请检查变量名拼写\"\nassert _ns[\"joined\"] == \"HK / SZ / SH\", f\"joined 应为 'HK / SZ / SH'，实际为 {_ns['joined']!r}\"",
+          "testCode": "_ok_c = (\"cities\" in _ns and _ns[\"cities\"] == [\"HK\", \"SZ\", \"SH\"]) or any(v == [\"HK\", \"SZ\", \"SH\"] for v in _ns.values())\n_ok_j = (\"joined\" in _ns and _ns[\"joined\"] == \"HK / SZ / SH\") or \"HK / SZ / SH\" in _out or any(v == \"HK / SZ / SH\" for v in _ns.values())\nassert _ok_j, f\"期望拼接结果 'HK / SZ / SH'，当前 joined={_ns.get('joined')!r}，输出={_out.strip()!r}\"\nassert _ok_c, f\"请先用 .strip().split(',') 拆出列表 ['HK', 'SZ', 'SH']，当前 cities={_ns.get('cities')!r}\"\nif \"cities\" not in _ns or \"joined\" not in _ns:\n    _notes.append(\"拆分与拼接结果都正确！考试时建议按题目要求命名为 cities 和 joined。\")",
           "enPrompt": "Define line = \"  HK,SZ,SH  \\n\". Remove leading/trailing whitespace and newline, split by \",\" into a list cities, join cities with \" / \" into joined, and print joined.",
           "hint": "先用 .strip() 清理空白，再用 .split(\",\") 拆分，最后用 \" / \".join(cities) 拼接。"
         }
@@ -294,7 +294,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 scores = [72, 95, 84, 60]，用 sorted() 生成降序新列表 top_down（保持原 scores 不变），计算平均分存入 avg，最后打印 top_down 和 avg。",
           "starter": "# Write your complete code below (define scores, sort into top_down, compute avg, and print)\n",
           "solution": "# Step 1: Define the scores list\nscores = [72, 95, 84, 60]\n\n# Step 2: Create a descending sorted copy without modifying scores\ntop_down = sorted(scores, reverse=True)\n\n# Step 3: Calculate the average score\ntotal = sum(scores)\ncount = len(scores)\navg = total / count\n\n# Step 4: Print the results\nprint(top_down, avg)",
-          "testCode": "assert _ns.get(\"scores\") == [72, 95, 84, 60], \"原列表 scores 不能被原地修改，请使用 sorted() 而非 .sort()\"\nassert \"top_down\" in _ns, \"未找到变量 top_down，请检查变量名拼写\"\nassert _ns[\"top_down\"] == [95, 84, 72, 60], f\"top_down 应为 [95, 84, 72, 60]，实际为 {_ns['top_down']!r}\"\nassert \"avg\" in _ns, \"未找到变量 avg，请检查变量名拼写\"\nassert abs(float(_ns[\"avg\"]) - 77.75) < 1e-6, f\"avg 应为 77.75，实际为 {_ns['avg']!r}\"",
+          "testCode": "if \"scores\" in _ns:\n    assert _ns[\"scores\"] == [72, 95, 84, 60], \"原列表 scores 不能被原地修改，请使用 sorted() 而非 .sort()\"\n_ok_td = (\"top_down\" in _ns and _ns[\"top_down\"] == [95, 84, 72, 60]) or any(v == [95, 84, 72, 60] for v in _ns.values()) or \"[95, 84, 72, 60]\" in _out\n_ok_avg = (\"avg\" in _ns and abs(float(_ns[\"avg\"]) - 77.75) < 1e-6) or \"77.75\" in _out or any(isinstance(v, (int, float)) and abs(v - 77.75) < 1e-6 for v in _ns.values())\nassert _ok_td, f\"降序列表应为 [95, 84, 72, 60]，当前 top_down={_ns.get('top_down')!r}\"\nassert _ok_avg, f\"平均分应为 77.75，当前 avg={_ns.get('avg')!r}\"\nif \"top_down\" not in _ns or \"avg\" not in _ns:\n    _notes.append(\"排序和平均分计算正确！考试时若指定了变量名 top_down / avg，记得按题干命名。\")",
           "enPrompt": "Define scores = [72, 95, 84, 60]. Create a new list top_down sorted in descending order using sorted() (keep scores unchanged), compute the average into avg, and print top_down and avg.",
           "hint": "降序排序需传 reverse=True；平均分用总和除以长度。"
         }
@@ -328,7 +328,7 @@ const WEEKS_PART1 = [
           "prompt": "定义元组 res = (True, 4.3333)，将其解包为 ready 和 avg_score 两个变量，并精确打印：Ready: True, Avg: 4.33",
           "starter": "# Write your complete code below (define res, unpack into ready & avg_score, and print)\n",
           "solution": "# Step 1: Define the tuple\nres = (True, 4.3333)\n\n# Step 2: Unpack into two variables\nready, avg_score = res\n\n# Step 3: Print in the required format\nprint(f\"Ready: {ready}, Avg: {avg_score:.2f}\")",
-          "testCode": "assert \"ready\" in _ns and \"avg_score\" in _ns, \"请将元组解包为变量 ready 和 avg_score\"\nassert _ns[\"ready\"] is True, f\"ready 应为布尔值 True，实际为 {_ns['ready']!r}\"\nassert abs(float(_ns[\"avg_score\"]) - 4.3333) < 1e-6, f\"avg_score 应为 4.3333，实际为 {_ns['avg_score']!r}\"\nassert _out.strip() == \"Ready: True, Avg: 4.33\", f\"期望打印 'Ready: True, Avg: 4.33'，实际输出: {_out.strip()!r}\"",
+          "testCode": "assert _out.strip() == \"Ready: True, Avg: 4.33\", f\"期望打印 'Ready: True, Avg: 4.33'，实际输出: {_out.strip()!r}\"\nif \"ready\" not in _ns or \"avg_score\" not in _ns:\n    _notes.append(\"输出格式完全正确！建议先解包成 ready, avg_score = res，代码可读性更高。\")",
           "enPrompt": "Define tuple res = (True, 4.3333). Unpack it into two variables ready and avg_score, and print the exact line: Ready: True, Avg: 4.33",
           "hint": "元组解包写法为 ready, avg_score = res，输出保留两位小数用 :.2f。"
         }
@@ -373,7 +373,7 @@ const WEEKS_PART1 = [
           "prompt": "定义变量 n = 24，编写布尔判断赋给变量 ok：当 n 同时能被 6 和 8 整除且 n > 0 时为 True，最后打印 ok。",
           "starter": "# Write your complete code below (define n, evaluate ok, and print)\n",
           "solution": "# Step 1: Define n\nn = 24\n\n# Step 2: Check each condition clearly\ndiv_by_6 = (n % 6 == 0)\ndiv_by_8 = (n % 8 == 0)\nis_positive = (n > 0)\n\n# Step 3: Combine conditions and print\nok = div_by_6 and div_by_8 and is_positive\nprint(ok)",
-          "testCode": "assert \"ok\" in _ns, \"未找到变量 ok，请检查变量名拼写\"\nassert _ns[\"ok\"] is True, f\"ok 应为布尔值 True，实际为 {_ns['ok']!r}\"\nassert \"%\" in __user_code__, \"请使用取余运算符 % 判断整除\"",
+          "testCode": "assert \"%\" in __user_code__, \"请使用取余运算符 % 判断整除\"\nif \"ok\" in _ns:\n    assert _ns[\"ok\"] is True, f\"ok 应为布尔值 True，实际为 {_ns['ok']!r}\"\nelif \"True\" in _out or any(v is True for v in _ns.values()):\n    _notes.append(\"逻辑判断正确（结果为 True）！若考题指定变量名 ok，考试时记得赋值。\")\nelse:\n    assert False, f\"期望判断结果为 True，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define n = 24. Create a boolean variable ok that is True if and only if n is divisible by both 6 and 8, and n > 0. Print ok.",
           "hint": "用取余运算 % 判断整除，再用 and 连接各条件。"
         }
@@ -407,7 +407,7 @@ const WEEKS_PART1 = [
           "prompt": "定义分数 score = 83，使用 if / elif / else 给 grade 赋值：>=90 为 \"A\"，>=80 为 \"B\"，>=70 为 \"C\"，其余为 \"F\"，最后打印 grade。",
           "starter": "# Write your complete code below (define score, determine grade with if/elif/else, and print)\n",
           "solution": "# Step 1: Define score\nscore = 83\n\n# Step 2: Determine grade with if / elif / else\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\n\n# Step 3: Print grade\nprint(grade)",
-          "testCode": "assert \"grade\" in _ns, \"未找到变量 grade，请检查变量名拼写\"\nassert _ns[\"grade\"] == \"B\", f\"score=83 时 grade 应为 'B'，实际为 {_ns['grade']!r}\"\nassert \"elif\" in __user_code__, \"请使用 if / elif / else 多分支结构\"",
+          "testCode": "assert \"elif\" in __user_code__, \"请使用 if / elif / else 多分支结构\"\nif \"grade\" in _ns:\n    assert _ns[\"grade\"] == \"B\", f\"score=83 时 grade 应为 'B'，实际为 {_ns['grade']!r}\"\nelif _out.strip() == \"B\" or any(v == \"B\" for v in _ns.values()):\n    _notes.append(\"分支判断正确（结果为 B）！若考题指定变量名 grade，考试时记得赋值。\")\nelse:\n    assert False, f\"score=83 时结果应为 'B'，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define score = 83. Use if / elif / else to assign grade: >= 90 -> \"A\", >= 80 -> \"B\", >= 70 -> \"C\", otherwise -> \"F\". Print grade.",
           "hint": "注意从高分往低分判断，避免低分条件提前截胡。"
         }
@@ -445,7 +445,7 @@ const WEEKS_PART1 = [
           "prompt": "使用 while 循环将整数 1 到 10（含 10）累加到变量 total（应得 55），最后打印 total。",
           "starter": "# Write your complete code below (initialize variables, run while loop, and print total)\n",
           "solution": "# Step 1: Initialize accumulator and counter\ntotal = 0\ni = 1\n\n# Step 2: Accumulate 1 to 10 using a while loop\nwhile i <= 10:\n    total = total + i\n    i = i + 1\n\n# Step 3: Print total\nprint(total)",
-          "testCode": "assert \"total\" in _ns, \"未找到变量 total，请检查变量名拼写\"\nassert _ns[\"total\"] == 55, f\"total 应为 55，实际为 {_ns['total']!r}\"\nassert \"while\" in __user_code__, \"请使用 while 循环实现\"",
+          "testCode": "assert \"while\" in __user_code__, \"请使用 while 循环实现\"\nif \"total\" in _ns:\n    assert _ns[\"total\"] == 55, f\"total 应为 55，实际为 {_ns['total']!r}\"\nelif \"55\" in _out.split() or any(v == 55 for v in _ns.values()):\n    _notes.append(\"while 累加结果正确（55）！若考题指定变量名 total，考试时记得按要求命名。\")\nelse:\n    assert False, f\"1 到 10 累加结果应为 55，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Use a while loop to sum all integers from 1 to 10 (inclusive) into a variable named total (expected: 55), and print total.",
           "hint": "先初始化 total = 0 和计数变量 i = 1，循环体内别忘了更新 i = i + 1。"
         }
@@ -490,7 +490,7 @@ const WEEKS_PART1 = [
           "prompt": "使用 for 循环遍历 1 到 20（含 20），计算其中所有能被 3 整除的整数之和存入 ans，并打印 ans。",
           "starter": "# Write your complete code below (initialize ans, loop 1..20, and print ans)\n",
           "solution": "# Step 1: Initialize accumulator\nans = 0\n\n# Step 2: Loop from 1 to 20 inclusive\nfor i in range(1, 21):\n    if i % 3 == 0:\n        ans = ans + i\n\n# Step 3: Print ans\nprint(ans)",
-          "testCode": "assert \"ans\" in _ns, \"未找到变量 ans，请检查变量名拼写\"\nassert _ns[\"ans\"] == 63, f\"3+6+9+12+15+18 应为 63，实际为 {_ns['ans']!r}\"\nassert \"for\" in __user_code__, \"请使用 for 循环实现\"",
+          "testCode": "assert \"for\" in __user_code__, \"请使用 for 循环实现\"\nif \"ans\" in _ns:\n    assert _ns[\"ans\"] == 63, f\"3+6+9+12+15+18 应为 63，实际为 {_ns['ans']!r}\"\nelif \"63\" in _out.split() or any(v == 63 for v in _ns.values()):\n    _notes.append(\"累加结果正确（63）！若考题指定变量名 ans，考试时记得按要求命名。\")\nelse:\n    assert False, f\"1~20 中 3 的倍数之和应为 63，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Use a for loop over integers from 1 to 20 (inclusive) to compute the sum of all numbers divisible by 3. Store the sum in ans and print ans.",
           "hint": "range(1, 21) 包含 1 到 20；在循环中用 if i % 3 == 0 判断。"
         }
@@ -524,7 +524,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 nums = [5, -2, 8, -1, 10, 99, 3]，遍历列表：用 continue 跳过负数，遇到 99 时用 break 立即停止，将保留的正数依次加入列表 result 并打印。",
           "starter": "# Write your complete code below (define nums & result, loop with continue/break, and print)\n",
           "solution": "# Step 1: Define input list and output list\nnums = [5, -2, 8, -1, 10, 99, 3]\nresult = []\n\n# Step 2: Filter with continue and stop with break\nfor x in nums:\n    if x < 0:\n        continue\n    if x == 99:\n        break\n    result.append(x)\n\n# Step 3: Print result\nprint(result)",
-          "testCode": "assert \"result\" in _ns, \"未找到变量 result，请检查变量名拼写\"\nassert _ns[\"result\"] == [5, 8, 10], f\"result 应为 [5, 8, 10]，实际为 {_ns['result']!r}\"",
+          "testCode": "if \"result\" in _ns:\n    assert _ns[\"result\"] == [5, 8, 10], f\"result 应为 [5, 8, 10]，实际为 {_ns['result']!r}\"\nelif any(v == [5, 8, 10] for v in _ns.values()) or \"[5, 8, 10]\" in _out:\n    _notes.append(\"过滤结果正确（[5, 8, 10]）！若考题指定变量名 result，考试时记得按要求命名。\")\nelse:\n    assert False, f\"期望得到 [5, 8, 10]，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define nums = [5, -2, 8, -1, 10, 99, 3]. Iterate through nums: skip negative numbers using continue, stop immediately when encountering 99 using break, append the remaining positive numbers to result, and print result.",
           "hint": "先建空列表 result = []，在 for 循环里依次判断 x < 0 和 x == 99。"
         }
@@ -562,7 +562,7 @@ const WEEKS_PART1 = [
           "prompt": "先用 with open(\"demo_out.txt\", \"w\") 写入两行文字（\"Alice\" 和 \"Bob\"），再用 \"r\" 模式逐行读回，去掉换行符后存入列表 lines 并打印。",
           "starter": "# Write your complete code below (write demo_out.txt, read it back into lines, and print)\n",
           "solution": "# Step 1: Write two lines to demo_out.txt\nwith open(\"demo_out.txt\", \"w\") as f:\n    f.write(\"Alice\\n\")\n    f.write(\"Bob\\n\")\n\n# Step 2: Read lines back and strip newline characters\nlines = []\nwith open(\"demo_out.txt\", \"r\") as f:\n    for line in f:\n        clean_line = line.strip()\n        lines.append(clean_line)\n\n# Step 3: Print the list\nprint(lines)",
-          "testCode": "assert \"lines\" in _ns, \"未找到变量 lines，请检查变量名拼写\"\nassert _ns[\"lines\"] == [\"Alice\", \"Bob\"], f\"lines 应为 ['Alice', 'Bob']，实际为 {_ns['lines']!r}（记得用 .strip() 去换行）\"",
+          "testCode": "if \"lines\" in _ns:\n    assert _ns[\"lines\"] == [\"Alice\", \"Bob\"], f\"lines 应为 ['Alice', 'Bob']，实际为 {_ns['lines']!r}（记得用 .strip() 去换行）\"\nelif any(v == [\"Alice\", \"Bob\"] for v in _ns.values()) or \"['Alice', 'Bob']\" in _out:\n    _notes.append(\"文件读写结果正确（['Alice', 'Bob']）！若考题指定变量名 lines，考试时记得按要求命名。\")\nelse:\n    assert False, f\"期望读取结果 ['Alice', 'Bob']，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Write two lines (\"Alice\" and \"Bob\") to \"demo_out.txt\" using with open(..., \"w\"). Then read the file back using \"r\" mode, strip newlines from each line, store them in a list named lines, and print lines.",
           "hint": "写入时每行末尾加 \\n；读取后对每行调用 .strip() 再 append 到 lines。"
         }
@@ -646,7 +646,7 @@ const WEEKS_PART1 = [
           "prompt": "定义列表 words = [\"py\", \"ai\", \"py\", \"data\", \"ai\", \"py\"]，统计每个单词的出现次数存入字典 counts 并打印。",
           "starter": "# Write your complete code below (define words, count into dictionary counts, and print)\n",
           "solution": "# Step 1: Define the word list and empty dictionary\nwords = [\"py\", \"ai\", \"py\", \"data\", \"ai\", \"py\"]\ncounts = {}\n\n# Step 2: Count each word's frequency\nfor w in words:\n    old_cnt = counts.get(w, 0)\n    counts[w] = old_cnt + 1\n\n# Step 3: Print the frequency dictionary\nprint(counts)",
-          "testCode": "assert \"counts\" in _ns, \"未找到字典 counts，请检查变量名拼写\"\nassert _ns[\"counts\"] == {\"py\": 3, \"ai\": 2, \"data\": 1}, f\"counts 应为 {{'py': 3, 'ai': 2, 'data': 1}}，实际为 {_ns['counts']!r}\"",
+          "testCode": "_exp = {\"py\": 3, \"ai\": 2, \"data\": 1}\nif \"counts\" in _ns:\n    assert _ns[\"counts\"] == _exp, f\"counts 应为 {_exp}，实际为 {_ns['counts']!r}\"\nelif any(v == _exp for v in _ns.values()):\n    _notes.append(\"字典计数结果完全正确！若考题指定变量名 counts，考试时记得按要求命名。\")\nelse:\n    assert False, f\"期望统计结果 {_exp}，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define words = [\"py\", \"ai\", \"py\", \"data\", \"ai\", \"py\"]. Count the frequency of each word into a dictionary named counts and print counts.",
           "hint": "初始化空字典 counts = {}，遍历时用 counts.get(w, 0) + 1 累加计数。"
         }
@@ -680,7 +680,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 l1 = [10, 20, 30, 40] 和 l2 = [30, 40, 50]，转为集合后求两者的交集存入 common、仅属于 l1 的差集存入 only_l1，最后打印。",
           "starter": "# Write your complete code below (define l1 & l2, compute common & only_l1, and print)\n",
           "solution": "# Step 1: Define the two lists\nl1 = [10, 20, 30, 40]\nl2 = [30, 40, 50]\n\n# Step 2: Convert lists to sets\ns1 = set(l1)\ns2 = set(l2)\n\n# Step 3: Compute intersection and difference\ncommon = s1 & s2\nonly_l1 = s1 - s2\n\n# Step 4: Print the results\nprint(common, only_l1)",
-          "testCode": "assert \"common\" in _ns, \"未找到变量 common，请检查变量名拼写\"\nassert _ns[\"common\"] == {30, 40}, f\"common 应为集合 {{30, 40}}，实际为 {_ns['common']!r}\"\nassert \"only_l1\" in _ns, \"未找到变量 only_l1，请检查变量名拼写\"\nassert _ns[\"only_l1\"] == {10, 20}, f\"only_l1 应为集合 {{10, 20}}，实际为 {_ns['only_l1']!r}\"",
+          "testCode": "_ok_c = (\"common\" in _ns and _ns[\"common\"] == {30, 40}) or any(v == {30, 40} for v in _ns.values())\n_ok_o = (\"only_l1\" in _ns and _ns[\"only_l1\"] == {10, 20}) or any(v == {10, 20} for v in _ns.values())\nassert _ok_c, f\"交集应为 {{30, 40}}，当前 common={_ns.get('common')!r}\"\nassert _ok_o, f\"仅属于 l1 的差集应为 {{10, 20}}，当前 only_l1={_ns.get('only_l1')!r}\"\nif \"common\" not in _ns or \"only_l1\" not in _ns:\n    _notes.append(\"集合交集与差集结果正确！考试时建议按题干命名为 common 和 only_l1。\")",
           "enPrompt": "Define l1 = [10, 20, 30, 40] and l2 = [30, 40, 50]. Using sets, find their intersection (assign to common) and elements only in l1 (assign to only_l1). Print common and only_l1.",
           "hint": "先用 set() 转成两个集合，交集用 &，差集用 -。"
         }
@@ -721,7 +721,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 nums = [1, 2, 3, 4, 5, 6]，使用列表推导式筛出所有偶数并各自乘以 10 存入 result（应得 [20, 40, 60]），最后打印 result。",
           "starter": "# Write your complete code below (define nums, build result via list comprehension, and print)\n",
           "solution": "# Step 1: Define the input list\nnums = [1, 2, 3, 4, 5, 6]\n\n# Step 2: Filter even numbers and multiply by 10 using list comprehension\nresult = [x * 10 for x in nums if x % 2 == 0]\n\n# Step 3: Print result\nprint(result)",
-          "testCode": "assert \"result\" in _ns, \"未找到变量 result，请检查变量名拼写\"\nassert _ns[\"result\"] == [20, 40, 60], f\"result 应为 [20, 40, 60]，实际为 {_ns['result']!r}\"\nassert \"[\" in __user_code__ and \"for\" in __user_code__, \"请使用列表推导式实现\"",
+          "testCode": "assert \"[\" in __user_code__ and \"for\" in __user_code__, \"请使用列表推导式实现\"\nif \"result\" in _ns:\n    assert _ns[\"result\"] == [20, 40, 60], f\"result 应为 [20, 40, 60]，实际为 {_ns['result']!r}\"\nelif any(v == [20, 40, 60] for v in _ns.values()) or \"[20, 40, 60]\" in _out:\n    _notes.append(\"列表推导式结果正确（[20, 40, 60]）！若考题指定变量名 result，考试时记得赋值。\")\nelse:\n    assert False, f\"期望结果 [20, 40, 60]，当前输出为: {_out.strip()!r}\"",
           "enPrompt": "Define nums = [1, 2, 3, 4, 5, 6]. Use a list comprehension to select all even numbers and multiply each by 10. Store the list in result (expected: [20, 40, 60]) and print result.",
           "hint": "列表推导式基本格式：[表达式 for 变量 in 列表 if 条件]。"
         }
