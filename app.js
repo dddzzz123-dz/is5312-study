@@ -1227,7 +1227,33 @@ function bindPrepDemos() {
   });
 }
 
-/* ==================== DARK MODE & SYSTEM TRAY CARE BALLOON ==================== */
+/* ==================== DARK MODE, FOCUS FULLSCREEN & SYSTEM TRAY CARE BALLOON ==================== */
+let isFocusMode = false;
+
+function setFocusMode(enable, syncNativeFs = true) {
+  isFocusMode = !!enable;
+  document.body.classList.toggle("focus-mode", isFocusMode);
+  closeStartMenu();
+  closeProgressMenu();
+  if (isFocusMode) hideTrayBalloon();
+  const btn = document.getElementById("focus-mode-btn");
+  if (btn) {
+    btn.textContent = isFocusMode ? "✕ 退出全屏" : "⛶ 全屏专注";
+    btn.title = isFocusMode ? "退出全屏专注模式 (Esc)" : "隐藏窗口边框与任务栏，进入全屏专注模式 (Esc 退出)";
+  }
+  if (syncNativeFs) {
+    if (isFocusMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!isFocusMode && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+}
+
+function toggleFocusMode() {
+  setFocusMode(!isFocusMode, true);
+}
+
 function applyDarkMode(isDark, persist = true) {
   const on = !!isDark;
   document.body.classList.toggle("dark-mode", on);
@@ -1714,8 +1740,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Dark mode & Font size controls
+  // Dark mode, Focus Fullscreen & Font size controls
   document.getElementById("theme-toggle-btn").addEventListener("click", () => applyDarkMode(!state.darkMode));
+  document.getElementById("focus-mode-btn").addEventListener("click", toggleFocusMode);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && isFocusMode) {
+      setFocusMode(false, false);
+    }
+  });
   document.getElementById("fs-dec-btn").addEventListener("click", () => applyFontScale((state.fontScale || 1) - 0.1));
   document.getElementById("fs-inc-btn").addEventListener("click", () => applyFontScale((state.fontScale || 1) + 0.1));
   document.getElementById("fs-reset-btn").addEventListener("click", () => applyFontScale(1));
@@ -1740,7 +1772,10 @@ document.addEventListener("DOMContentLoaded", () => {
     else closeGuide(true);
   });
   document.addEventListener("keydown", e => {
-    if (guideOpen && e.key === "Escape") closeGuide(true);
+    if (e.key === "Escape") {
+      if (guideOpen) closeGuide(true);
+      else if (isFocusMode) setFocusMode(false, true);
+    }
   });
   window.addEventListener("resize", () => {
     if (guideOpen) renderGuideStep();

@@ -71,6 +71,19 @@ body {
   display: flex;
 }
 body.compact-pad .win-desktop { padding: 0; }
+body.focus-mode .win-desktop { padding: 0; }
+body.focus-mode .win-window { border: none; box-shadow: none; padding: 0; }
+body.focus-mode .win-titlebar,
+body.focus-mode .win-statusbar { display: none !important; }
+body.focus-mode #focus-mode-btn {
+  background: var(--win-navy);
+  color: #FFFFFF;
+  font-weight: 800;
+}
+body.dark-mode.focus-mode #focus-mode-btn {
+  background: #1F558F;
+  color: #FFFFFF;
+}
 
 .win-window {
   width: 100%;

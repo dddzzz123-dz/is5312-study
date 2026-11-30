@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IS5312_Study_OS.exe — Windows 2000</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=20261130" />
+  <link rel="stylesheet" href="styles.css?v=20261130f" />
 </head>
 <body>
   <!-- CLASSIC Y2K TEAL DESKTOP -->
@@ -20,7 +20,7 @@
         </div>
         <div class="tb-controls">
           <button class="win-ctrl-btn" title="最小化" onclick="switchView('prep')">_</button>
-          <button class="win-ctrl-btn" title="最大化" onclick="document.body.classList.toggle('compact-pad')">□</button>
+          <button class="win-ctrl-btn" title="全屏专注模式" onclick="toggleFocusMode()">□</button>
           <button class="win-ctrl-btn" title="返回 Week 1" onclick="switchView('learn'); selectLesson('w1-1');">×</button>
         </div>
       </div>
@@ -31,6 +31,8 @@
           <button class="mb-item" id="toggle-tree-btn" title="折叠或展开左侧目录栏">▤ 折叠/展开目录</button>
           <span class="mb-sep"></span>
           <button class="mb-item" id="reset-split-btn" title="将左右和上下分栏恢复默认比例">⊞ 恢复默认分栏</button>
+          <span class="mb-sep"></span>
+          <button class="mb-item" id="focus-mode-btn" title="进入全屏专注模式，隐藏外框与标题栏，保留底部模块栏 (Esc 退出)">⛶ 全屏专注</button>
           <span class="mb-sep"></span>
           <button class="mb-item" id="open-guide-btn" title="查看网站区域说明与快速上手指引">? 使用指引</button>
         </div>
@@ -360,6 +362,6 @@
   <script src="vocab_and_prep.js?v=20261130d"></script>
   <script src="py_runner.js?v=20261130d"></script>
   <script src="jupyter_ui.js?v=20261130d"></script>
-  <script src="app.js?v=20261130d"></script>
+  <script src="app.js?v=20261130e"></script>
 </body>
 </html>
