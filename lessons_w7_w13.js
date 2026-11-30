@@ -38,7 +38,7 @@ const WEEKS_PART2 = [
           "prompt": "定义 l1 = [11, 22, 33] 和 l2 = [1, 3, 5]，用 zip() 创建字典 mapped（l2 作键、l1 作值），再用 filter() 与 lambda 从 l1 中筛出大于 15 的数存入列表 big，最后打印。",
           "starter": "# Write your complete code below (define l1 & l2, create mapped & big, and print)\n",
           "solution": "# Step 1: Define the two lists\nl1 = [11, 22, 33]\nl2 = [1, 3, 5]\n\n# Step 2: Pair l2 (keys) with l1 (values) into dictionary mapped\npairs = zip(l2, l1)\nmapped = dict(pairs)\n\n# Step 3: Filter elements greater than 15 from l1\nfiltered = filter(lambda x: x > 15, l1)\nbig = list(filtered)\n\n# Step 4: Print results\nprint(mapped, big)",
-          "testCode": "assert _ns.get(\"mapped\") == {1: 11, 3: 22, 5: 33}, f\"mapped 错误: {_ns.get('mapped')}\"\nassert _ns.get(\"big\") == [22, 33], f\"big 错误: {_ns.get('big')}\"",
+          "testCode": "assert \"mapped\" in _ns, \"未找到字典 mapped，请检查变量名拼写\"\nassert _ns[\"mapped\"] == {1: 11, 3: 22, 5: 33}, f\"mapped 应为 {{1: 11, 3: 22, 5: 33}}，实际为 {_ns['mapped']!r}\"\nassert \"big\" in _ns, \"未找到列表 big，请检查变量名拼写\"\nassert _ns[\"big\"] == [22, 33], f\"big 应为 [22, 33]，实际为 {_ns['big']!r}\"",
           "enPrompt": "Define l1 = [11, 22, 33] and l2 = [1, 3, 5]. Use zip() to build dictionary mapped (keys from l2, values from l1), and use filter() with lambda to keep elements > 15 from l1 as list big. Print mapped and big.",
           "hint": "zip() 和 filter() 返回迭代器，记得分别用 dict() 和 list() 转换。"
         }
@@ -72,7 +72,7 @@ const WEEKS_PART2 = [
           "prompt": "定义 products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]，用 sorted() 配合 key=lambda 按价格升序存入 cheap_first、降序存入 exp_first，最后打印。",
           "starter": "# Write your complete code below (define products, sort into cheap_first & exp_first, and print)\n",
           "solution": "# Step 1: Define product tuples (name, price)\nproducts = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]\n\n# Step 2: Sort by price ascending\ncheap_first = sorted(products, key=lambda x: x[1])\n\n# Step 3: Sort by price descending\nexp_first = sorted(products, key=lambda x: x[1], reverse=True)\n\n# Step 4: Print both lists\nprint(cheap_first)\nprint(exp_first)",
-          "testCode": "assert _ns.get(\"cheap_first\") == [(\"B\", 14.5), (\"A\", 29.9), (\"C\", 45.0)]\nassert _ns.get(\"exp_first\") == [(\"C\", 45.0), (\"A\", 29.9), (\"B\", 14.5)]",
+          "testCode": "assert \"cheap_first\" in _ns, \"未找到变量 cheap_first，请检查变量名拼写\"\nassert _ns[\"cheap_first\"] == [(\"B\", 14.5), (\"A\", 29.9), (\"C\", 45.0)], f\"cheap_first 排序有误，实际为 {_ns['cheap_first']!r}\"\nassert \"exp_first\" in _ns, \"未找到变量 exp_first，请检查变量名拼写\"\nassert _ns[\"exp_first\"] == [(\"C\", 45.0), (\"A\", 29.9), (\"B\", 14.5)], f\"exp_first 降序排序有误，实际为 {_ns['exp_first']!r}\"",
           "enPrompt": "Define products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]. Use sorted() with key=lambda to sort by price ascending into cheap_first, and descending into exp_first. Print cheap_first and exp_first.",
           "hint": "每个元组第 2 项 x[1] 是价格；降序额外传 reverse=True。"
         }
@@ -117,7 +117,7 @@ const WEEKS_PART2 = [
           "prompt": "定义类 Rectangle：__init__(self, width, height) 保存宽高，area(self) 返回面积，__str__(self) 返回 \"Rect(宽x高)\"（如 Rect(4x5)）。创建 Rectangle(4, 5) 并打印对象及面积。",
           "starter": "# Write your complete code below (define class Rectangle, create an object, and print)\n",
           "solution": "# Step 1: Define class Rectangle\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def __str__(self):\n        return f\"Rect({self.width}x{self.height})\"\n\n# Step 2: Create an object and print its string form and area\nr = Rectangle(4, 5)\nprint(r)\nprint(\"Area:\", r.area())",
-          "testCode": "R = _ns.get(\"Rectangle\")\nassert R is not None\nt = R(3, 7)\nassert t.area() == 21, f\"area() 应返回 21，实际 {t.area()}\"\nassert str(t) == \"Rect(3x7)\", f\"__str__() 应返回 'Rect(3x7)'，实际 {str(t)!r}\"",
+          "testCode": "R = _ns.get(\"Rectangle\")\nassert isinstance(R, type), \"未找到类 Rectangle，请检查 class Rectangle: 拼写\"\nt = R(3, 7)\nassert t.area() == 21, f\"Rectangle(3, 7).area() 应返回 21，实际返回 {t.area()!r}\"\nassert str(t) == \"Rect(3x7)\", f\"__str__() 应返回 'Rect(3x7)'，实际返回 {str(t)!r}\"",
           "enPrompt": "Define a class Rectangle with __init__(self, width, height) storing width and height, a method area(self) returning width * height, and __str__(self) returning \"Rect(widthxheight)\" (e.g., \"Rect(4x5)\"). Create Rectangle(4, 5) and print the object and its area.",
           "hint": "__str__ 必须 return 字符串，不能直接写 print()。"
         }
@@ -151,7 +151,7 @@ const WEEKS_PART2 = [
           "prompt": "编写 Classroom 类：__init__ 初始化 self.scores = []，add(self, s) 追加分数，passed_count(self) 返回 >= 60 的人数。依次添加 [45, 78, 92, 58, 60] 并打印及格人数。",
           "starter": "# Write your complete code below (define class Classroom, add scores, and print passed count)\n",
           "solution": "# Step 1: Define class Classroom\nclass Classroom:\n    def __init__(self):\n        self.scores = []\n\n    def add(self, s):\n        self.scores.append(s)\n\n    def passed_count(self):\n        count = 0\n        for score in self.scores:\n            if score >= 60:\n                count = count + 1\n        return count\n\n# Step 2: Create object, add scores, and print result\nc = Classroom()\nfor x in [45, 78, 92, 58, 60]:\n    c.add(x)\n\npassed = c.passed_count()\nprint(\"Passed count:\", passed)",
-          "testCode": "C = _ns.get(\"Classroom\")\nobj = C()\nfor x in [59, 60, 88, 30, 100]: obj.add(x)\nassert obj.passed_count() == 3, f\"应返回 3，实际 {obj.passed_count()}\"",
+          "testCode": "C = _ns.get(\"Classroom\")\nassert isinstance(C, type), \"未找到类 Classroom，请检查 class Classroom: 拼写\"\nobj = C()\nfor x in [59, 60, 88, 30, 100]: obj.add(x)\nassert obj.passed_count() == 3, f\"传入 [59, 60, 88, 30, 100] 时 passed_count() 应返回 3，实际返回 {obj.passed_count()!r}\"",
           "enPrompt": "Define a class Classroom where __init__(self) initializes an empty list self.scores = [], add(self, s) appends a score to self.scores, and passed_count(self) returns how many scores are >= 60. Add [45, 78, 92, 58, 60] and print the passed count.",
           "hint": "passed_count 中可用计数器 count = 0 配合 for 循环统计 >= 60 的个数。"
         }
@@ -189,7 +189,7 @@ const WEEKS_PART2 = [
           "prompt": "定义父类 Person(name) 保存 self.name；再定义子类 Employee(Person)，在 __init__(self, name, salary) 中调用 super().__init__(name) 并保存 self.salary，编写 annual_salary(self) 返回 salary * 12。创建 Employee(\"Ada\", 30000) 并打印姓名与年薪。",
           "starter": "# Write your complete code below (define Person & Employee, create an object, and print)\n",
           "solution": "# Step 1: Define parent class Person\nclass Person:\n    def __init__(self, name):\n        self.name = name\n\n# Step 2: Define subclass Employee inheriting from Person\nclass Employee(Person):\n    def __init__(self, name, salary):\n        super().__init__(name)\n        self.salary = salary\n\n    def annual_salary(self):\n        return self.salary * 12\n\n# Step 3: Create an Employee object and print details\ne = Employee(\"Ada\", 30000)\nprint(e.name, e.annual_salary())",
-          "testCode": "P, E = _ns.get(\"Person\"), _ns.get(\"Employee\")\nassert issubclass(E, P), \"Employee 必须继承 Person\"\nemp = E(\"Bob\", 25000)\nassert emp.name == \"Bob\" and emp.annual_salary() == 300000",
+          "testCode": "P, E = _ns.get(\"Person\"), _ns.get(\"Employee\")\nassert isinstance(P, type), \"未找到父类 Person，请先定义 class Person:\"\nassert isinstance(E, type), \"未找到子类 Employee，请定义 class Employee(Person):\"\nassert issubclass(E, P), \"Employee 必须继承父类 Person\"\nemp = E(\"Bob\", 25000)\nassert emp.name == \"Bob\", f\"emp.name 应为 'Bob'（检查 super().__init__(name)），实际为 {getattr(emp, 'name', None)!r}\"\nassert emp.annual_salary() == 300000, f\"salary=25000 时 annual_salary() 应返回 300000，实际返回 {emp.annual_salary()!r}\"",
           "enPrompt": "Define parent class Person with __init__(self, name) storing self.name. Then define subclass Employee(Person) whose __init__(self, name, salary) calls super().__init__(name) and stores self.salary, plus a method annual_salary(self) returning salary * 12. Create Employee(\"Ada\", 30000) and print name and annual salary.",
           "hint": "子类括号里写父类名 class Employee(Person):，构造函数里调用 super().__init__(name)。"
         }
@@ -234,7 +234,7 @@ const WEEKS_PART2 = [
           "prompt": "导入 NumPy（别名 np），创建包含 1~12 的 3 行 4 列矩阵 A，切出最后两列存入 right_half，求转置存入 AT，最后打印。",
           "starter": "# Write your complete code below (import numpy, build A, slice right_half & AT, and print)\n",
           "solution": "# Step 1: Import NumPy\nimport numpy as np\n\n# Step 2: Create 1D array 1..12 and reshape into 3x4 matrix A\narr = np.arange(1, 13)\nA = arr.reshape(3, 4)\n\n# Step 3: Slice the last two columns and compute transpose\nright_half = A[:, 2:]\nAT = A.T\n\n# Step 4: Print results\nprint(right_half)\nprint(AT)",
-          "testCode": "import numpy as np\nassert _ns[\"right_half\"].shape == (3, 2) and int(_ns[\"right_half\"][0, 0]) == 3\nassert _ns[\"AT\"].shape == (4, 3)",
+          "testCode": "import numpy as np\nassert \"right_half\" in _ns, \"未找到变量 right_half，请检查变量名拼写\"\nrh = _ns[\"right_half\"]\nassert hasattr(rh, \"shape\") and rh.shape == (3, 2), f\"right_half 形状应为 (3, 2)，实际为 {getattr(rh, 'shape', type(rh).__name__)}\"\nassert int(rh[0, 0]) == 3 and int(rh[2, 1]) == 12, f\"right_half 内容有误（应切最后两列 A[:, 2:]），实际为:\\n{rh}\"\nassert \"AT\" in _ns, \"未找到变量 AT（转置矩阵），请检查变量名拼写\"\nassert hasattr(_ns[\"AT\"], \"shape\") and _ns[\"AT\"].shape == (4, 3), f\"AT 形状应为 (4, 3)，实际为 {getattr(_ns['AT'], 'shape', None)}\"",
           "enPrompt": "Import NumPy as np. Create a 3x4 matrix A containing integers 1 to 12. Slice the last two columns into right_half (shape (3, 2)), compute the transpose into AT (shape (4, 3)), and print right_half and AT.",
           "hint": "先用 np.arange(1, 13) 再 .reshape(3, 4)；最后两列切片为 A[:, 2:]，转置为 A.T。"
         }
@@ -273,7 +273,7 @@ const WEEKS_PART2 = [
           "prompt": "导入 NumPy 并创建矩阵 A = np.array([[1, 6, 3], [4, 2, 9]])，计算每列平均值存入 col_means，再用 np.where() 将奇数替换为 -1、偶数保持原值存入新数组 clean，最后打印。",
           "starter": "# Write your complete code below (import numpy, define A, compute col_means & clean, and print)\n",
           "solution": "# Step 1: Import NumPy and create matrix A\nimport numpy as np\nA = np.array([[1, 6, 3], [4, 2, 9]])\n\n# Step 2: Compute column means (axis=0)\ncol_means = A.mean(axis=0)\n\n# Step 3: Replace odd numbers with -1, keep even numbers unchanged\nclean = np.where(A % 2 == 1, -1, A)\n\n# Step 4: Print results\nprint(col_means)\nprint(clean)",
-          "testCode": "import numpy as np\nassert np.allclose(_ns[\"col_means\"], [2.5, 4.0, 6.0])\nassert np.array_equal(_ns[\"clean\"], np.array([[-1, 6, -1], [4, 2, -1]]))",
+          "testCode": "import numpy as np\nassert \"col_means\" in _ns, \"未找到变量 col_means，请检查变量名拼写\"\nassert np.allclose(_ns[\"col_means\"], [2.5, 4.0, 6.0]), f\"col_means 应为 [2.5, 4.0, 6.0]（请确认用 axis=0），实际为 {_ns['col_means']!r}\"\nassert \"clean\" in _ns, \"未找到变量 clean，请检查变量名拼写\"\nassert np.array_equal(_ns[\"clean\"], np.array([[-1, 6, -1], [4, 2, -1]])), f\"clean 应把奇数换为 -1、偶数不变，实际为:\\n{_ns['clean']}\"",
           "enPrompt": "Import NumPy as np and create A = np.array([[1, 6, 3], [4, 2, 9]]). Compute the mean of each column into col_means, then use np.where() to replace all odd elements with -1 while keeping even elements unchanged in a new array clean. Print col_means and clean.",
           "hint": "每列均值用 axis=0；奇数判断条件为 A % 2 == 1。"
         }
@@ -311,7 +311,7 @@ const WEEKS_PART2 = [
           "prompt": "导入 NumPy 并创建 scores = np.array([4.2, 3.8, 4.2, 2.5, 4.2])，找出所有并列最大值对应的 1-based 编号列表存入 best_idx（应得 [1, 3, 5]），再用 np.unique() 找出众数存入 modes，最后打印。",
           "starter": "# Write your complete code below (import numpy, define scores, find best_idx & modes, and print)\n",
           "solution": "# Step 1: Import NumPy and define scores\nimport numpy as np\nscores = np.array([4.2, 3.8, 4.2, 2.5, 4.2])\n\n# Step 2: Find all 1-based indices matching the maximum score\nmax_val = scores.max()\nbest_idx = []\nfor i in range(len(scores)):\n    if scores[i] == max_val:\n        best_idx.append(i + 1)\n\n# Step 3: Find the most frequent value(s)\nvals, cnts = np.unique(scores, return_counts=True)\nmax_cnt = cnts.max()\nmodes = vals[cnts == max_cnt]\n\n# Step 4: Print results\nprint(best_idx)\nprint(modes)",
-          "testCode": "import numpy as np\nassert list(_ns[\"best_idx\"]) == [1, 3, 5], f\"best_idx 应为 [1, 3, 5]，实际 {_ns['best_idx']}\"\nassert np.allclose(_ns[\"modes\"], [4.2])",
+          "testCode": "import numpy as np\nassert \"best_idx\" in _ns, \"未找到变量 best_idx，请检查变量名拼写\"\nassert list(_ns[\"best_idx\"]) == [1, 3, 5], f\"best_idx 应为 [1, 3, 5]（1-based 编号），实际为 {_ns['best_idx']!r}\"\nassert \"modes\" in _ns, \"未找到变量 modes，请检查变量名拼写\"\nassert np.allclose(_ns[\"modes\"], [4.2]), f\"modes 应包含众数 4.2，实际为 {_ns['modes']!r}\"",
           "enPrompt": "Import NumPy as np and create scores = np.array([4.2, 3.8, 4.2, 2.5, 4.2]). Find all 1-based indices where scores equals its maximum value (store as list best_idx, expected [1, 3, 5]), find the mode(s) into modes using np.unique(), and print best_idx and modes.",
           "hint": "先求 max_val = scores.max() 再遍历收集 i + 1；众数用 np.unique(scores, return_counts=True)。"
         }
@@ -352,7 +352,7 @@ const WEEKS_PART2 = [
           "prompt": "导入 pandas（别名 pd），读取内置文件 \"cake_sales.csv\" 存入 df，取前 3 行存入 top3，将总行数存入 row_count，最后打印 row_count 和 top3。",
           "starter": "# Built-in file: cake_sales.csv\n# Write your complete code below (import pandas, read file, extract top3 & row_count, and print)\n",
           "solution": "# Step 1: Import pandas\nimport pandas as pd\n\n# Step 2: Read cake_sales.csv into DataFrame df\ndf = pd.read_csv(\"cake_sales.csv\")\n\n# Step 3: Get the first 3 rows and total row count\ntop3 = df.head(3)\nrow_count = len(df)\n\n# Step 4: Print results\nprint(\"Row count:\", row_count)\nprint(top3)",
-          "testCode": "assert len(_ns[\"top3\"]) == 3 and _ns[\"row_count\"] == len(_ns[\"df\"]) and _ns[\"row_count\"] > 0",
+          "testCode": "assert \"df\" in _ns, \"未找到 DataFrame 变量 df，请用 pd.read_csv('cake_sales.csv') 读取\"\nassert \"top3\" in _ns, \"未找到变量 top3，请用 df.head(3) 取出前 3 行\"\nassert \"row_count\" in _ns, \"未找到变量 row_count，请用 len(df) 保存总行数\"\nassert len(_ns[\"top3\"]) == 3, f\"top3 应包含 3 行，实际为 {len(_ns['top3'])} 行\"\nassert _ns[\"row_count\"] == len(_ns[\"df\"]) and _ns[\"row_count\"] > 0, f\"row_count 应等于总行数 {len(_ns['df'])}，实际为 {_ns['row_count']!r}\"",
           "enPrompt": "Import pandas as pd. Read the built-in CSV file \"cake_sales.csv\" into DataFrame df, extract the first 3 rows into top3, store the total number of rows in row_count, and print row_count and top3.",
           "hint": "读 CSV 用 pd.read_csv(\"cake_sales.csv\")，前 3 行用 df.head(3)，行数用 len(df)。"
         }
@@ -391,7 +391,7 @@ const WEEKS_PART2 = [
           "prompt": "对下方 df 按步骤完成 3 项操作：① 用 \"Inactive\" 填补 Date 列缺失值；② 删除 Coins == 99999 的记录；③ 按 Region 分组计算 Coins 均值存入 avg_by_region 并打印。",
           "starter": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Region\": [\"A\", \"A\", \"B\", \"B\"],\n    \"Coins\": [100, 300, 500, 99999],\n    \"Date\": [\"2024-01\", None, \"2024-02\", \"2024-03\"]\n})\n\n# Write your step-by-step solution below\n",
           "solution": "import pandas as pd\n\n# Given DataFrame\ndf = pd.DataFrame({\n    \"Region\": [\"A\", \"A\", \"B\", \"B\"],\n    \"Coins\": [100, 300, 500, 99999],\n    \"Date\": [\"2024-01\", None, \"2024-02\", \"2024-03\"]\n})\n\n# Step 1: Fill missing values in Date with \"Inactive\"\ndf[\"Date\"] = df[\"Date\"].fillna(\"Inactive\")\n\n# Step 2: Remove rows where Coins == 99999\ndf = df[df[\"Coins\"] != 99999]\n\n# Step 3: Group by Region and calculate mean of Coins\navg_by_region = df.groupby(\"Region\")[\"Coins\"].mean()\n\n# Step 4: Print the grouped means\nprint(avg_by_region)",
-          "testCode": "assert _ns[\"df\"][\"Date\"].isna().sum() == 0, \"Date 仍有缺失值\"\nassert 99999 not in _ns[\"df\"][\"Coins\"].values, \"未删除 99999\"\nassert _ns[\"avg_by_region\"][\"A\"] == 200 and _ns[\"avg_by_region\"][\"B\"] == 500",
+          "testCode": "assert \"df\" in _ns, \"未找到 DataFrame 变量 df\"\nassert _ns[\"df\"][\"Date\"].isna().sum() == 0, \"Date 列仍有缺失值，请用 .fillna('Inactive') 填补\"\nassert 99999 not in _ns[\"df\"][\"Coins\"].values, \"尚未删除 Coins == 99999 的记录\"\nassert \"avg_by_region\" in _ns, \"未找到变量 avg_by_region，请按 Region 分组求 Coins 均值\"\nassert _ns[\"avg_by_region\"][\"A\"] == 200 and _ns[\"avg_by_region\"][\"B\"] == 500, f\"分组均值应为 A: 200, B: 500，实际为:\\n{_ns['avg_by_region']}\"",
           "enPrompt": "Using the DataFrame df below: (1) replace missing values in \"Date\" with \"Inactive\"; (2) remove rows where \"Coins\" == 99999; (3) group by \"Region\" and compute the mean of \"Coins\" into avg_by_region, then print avg_by_region.",
           "hint": "依次使用 .fillna(\"Inactive\")、条件筛选 df[df[\"Coins\"] != 99999] 与 df.groupby(\"Region\")[\"Coins\"].mean()。"
         }
@@ -436,7 +436,7 @@ const WEEKS_PART2 = [
           "prompt": "导入 matplotlib.pyplot（别名 plt），定义 regions = [\"Kanto\", \"Johto\", \"Hoenn\"] 与 counts = [42, 35, 28]，用 plt.bar() 绘制柱状图，加上标题 \"Top Regions\" 及坐标轴标签，最后调用 plt.show()。",
           "starter": "# Write your complete code below (import matplotlib, define data, plot bar chart, and show)\n",
           "solution": "# Step 1: Import matplotlib\nimport matplotlib.pyplot as plt\n\n# Step 2: Define categories and counts\nregions = [\"Kanto\", \"Johto\", \"Hoenn\"]\ncounts = [42, 35, 28]\n\n# Step 3: Plot bar chart with title and axis labels\nplt.figure(figsize=(6, 4))\nplt.bar(regions, counts)\nplt.title(\"Top Regions\")\nplt.xlabel(\"Region\")\nplt.ylabel(\"Count\")\n\n# Step 4: Display the chart\nplt.show()",
-          "testCode": "assert \"plt.bar\" in __user_code__ and \"plt.show\" in __user_code__, \"请使用 plt.bar() 并调用 plt.show()\"\nassert len(_imgs) >= 1, \"未生成图表，请检查是否调用了 plt.show()\"",
+          "testCode": "assert \"plt.bar\" in __user_code__, \"请使用 plt.bar() 绘制柱状图\"\nassert \"plt.show\" in __user_code__, \"请调用 plt.show() 显示图表\"\nassert len(_imgs) >= 1, \"未捕获到生成的图表，请检查是否已调用 plt.show()\"",
           "enPrompt": "Import matplotlib.pyplot as plt. Define regions = [\"Kanto\", \"Johto\", \"Hoenn\"] and counts = [42, 35, 28]. Plot a bar chart using plt.bar(), set the title to \"Top Regions\", label x-axis and y-axis, and call plt.show().",
           "hint": "依次写 plt.bar(...)、plt.title(...)、plt.xlabel(...)、plt.ylabel(...)、plt.show()。"
         }
@@ -481,7 +481,7 @@ const WEEKS_PART2 = [
           "prompt": "使用 pandas 创建 df = pd.DataFrame({\"Color\": [\"Red\", \"Blue\", \"Red\"]})，对 \"Color\" 列做 0/1 整数 One-Hot 编码存入 X_enc；再定义 y_true = [1, 0, 1, 0] 与 y_pred = [1, 1, 1, 0]，计算分类准确率存入 acc，最后打印。",
           "starter": "# Write your complete code below (import pandas, encode X_enc, compute acc, and print)\n",
           "solution": "# Step 1: Import pandas and create DataFrame\nimport pandas as pd\ndf = pd.DataFrame({\"Color\": [\"Red\", \"Blue\", \"Red\"]})\n\n# Step 2: One-Hot encode the Color column as integers (0/1)\nX_enc = pd.get_dummies(df[[\"Color\"]], dtype=int)\n\n# Step 3: Define true labels and predicted labels\ny_true = [1, 0, 1, 0]\ny_pred = [1, 1, 1, 0]\n\n# Step 4: Calculate accuracy step by step\ncorrect = 0\nfor i in range(len(y_true)):\n    if y_true[i] == y_pred[i]:\n        correct = correct + 1\nacc = correct / len(y_true)\n\n# Step 5: Print results\nprint(X_enc)\nprint(\"Accuracy:\", acc)",
-          "testCode": "assert _ns[\"X_enc\"].shape == (3, 2), \"X_enc 应有 3 行 2 列\"\nassert abs(_ns[\"acc\"] - 0.75) < 1e-6, f\"acc 应为 0.75，实际 {_ns['acc']}\"",
+          "testCode": "assert \"X_enc\" in _ns, \"未找到变量 X_enc，请用 pd.get_dummies(df[['Color']], dtype=int) 生成\"\nassert hasattr(_ns[\"X_enc\"], \"shape\") and _ns[\"X_enc\"].shape == (3, 2), f\"X_enc 形状应为 (3, 2)，实际为 {getattr(_ns['X_enc'], 'shape', None)}\"\nassert \"acc\" in _ns, \"未找到变量 acc，请计算分类准确率并存入 acc\"\nassert abs(float(_ns[\"acc\"]) - 0.75) < 1e-6, f\"acc 应为 0.75（4 个样本对 3 个），实际为 {_ns['acc']!r}\"",
           "enPrompt": "Using pandas, create df = pd.DataFrame({\"Color\": [\"Red\", \"Blue\", \"Red\"]}) and apply One-Hot encoding (integer 0/1) on the \"Color\" column into X_enc. Then define y_true = [1, 0, 1, 0] and y_pred = [1, 1, 1, 0], compute classification accuracy (0 to 1) into acc, and print X_enc and acc.",
           "hint": "One-Hot 编码用 pd.get_dummies(df[[\"Color\"]], dtype=int)；准确率 = 预测正确的个数 / 总样本数。"
         }

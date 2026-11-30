@@ -211,7 +211,7 @@ class ClassicJupyterNotebook {
   formatOutputHtml(res) {
     let html = "";
     if (res.graded) {
-      if (res.passed) html += `<div class="jp-grade-pass">✅ 练习通过！${escapeHtml(res.gradeMsg)}</div>`;
+      if (res.passed) html += `<div class="jp-grade-pass">✅ 练习通过！</div>`;
       else html += `<div class="jp-grade-fail">❌ 检查未通过：${escapeHtml(res.gradeMsg)}</div>`;
     }
     if (res.stdout) html += `<div class="jp-out-stdout">${escapeHtml(res.stdout)}</div>`;

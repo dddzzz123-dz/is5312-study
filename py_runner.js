@@ -193,13 +193,13 @@ if _ok and __test_code__.strip():
         _gns = {"_ns": _ns, "_out": _out, "_imgs": _imgs, "__user_code__": __user_code__}
         exec(__test_code__, _gns)
         _passed = True
-        _grade_msg = "全部测试断言通过！"
+        _grade_msg = ""
     except AssertionError as ae:
         _passed = False
         _grade_msg = str(ae) or "输出结果与题目要求不符，请检查变量名和逻辑。"
     except Exception as ge:
         _passed = False
-        _grade_msg = f"判题校验异常：{type(ge).__name__}: {ge}"
+        _grade_msg = f"检查过程出现异常：{type(ge).__name__}: {ge}"
 
 json.dumps({
     "ok": _ok,
