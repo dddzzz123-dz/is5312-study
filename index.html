@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IS5312_Study_OS.exe — Windows 2000</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- CLASSIC Y2K TEAL DESKTOP -->
+  <div class="win-desktop">
+    <!-- MAIN MAXIMIZED CLASSIC WINDOW -->
+    <div class="win-window" id="main-window">
+      <!-- NAVY-TO-BLUE GRADIENT TITLE BAR -->
+      <div class="win-titlebar">
+        <div class="tb-left">
+          <span class="tb-icon" id="win-icon">📁</span>
+          <span class="tb-title" id="win-title">IS5312 系统学习 — C:\IS5312\Week_01</span>
+        </div>
+        <div class="tb-controls">
+          <button class="win-ctrl-btn" title="最小化" onclick="switchView('prep')">_</button>
+          <button class="win-ctrl-btn" title="最大化" onclick="document.body.classList.toggle('compact-pad')">□</button>
+          <button class="win-ctrl-btn" title="返回 Week 1" onclick="switchView('learn'); selectLesson('w1-1');">×</button>
+        </div>
+      </div>
+
+      <!-- CLASSIC UTILITY BAR (LAYOUT, FONT SIZE & PROGRESS BACKUP) -->
+      <div class="win-menubar">
+        <div class="mb-left">
+          <button class="mb-item" id="toggle-tree-btn" title="折叠或展开左侧目录栏">▤ 折叠/展开目录</button>
+          <span class="mb-sep"></span>
+          <button class="mb-item" id="reset-split-btn" title="将左右和上下分栏恢复默认比例">⊞ 恢复默认分栏</button>
+          <span class="mb-sep"></span>
+          <button class="mb-item" id="open-guide-btn" title="查看网站区域说明与快速上手指引">? 使用指引</button>
+        </div>
+        <div class="mb-right">
+          <button class="mb-item" id="theme-toggle-btn" title="切换浅色 / 深色模式">🌙 深色</button>
+          <span class="mb-sep"></span>
+          <div class="font-ctrl" title="调节全局系统与内容字号">
+            <span class="font-ctrl-lbl">字号:</span>
+            <button class="mb-fs-btn" id="fs-dec-btn" title="缩小字号">A-</button>
+            <button class="mb-fs-val" id="fs-reset-btn" title="恢复默认字号 100%">100%</button>
+            <button class="mb-fs-btn" id="fs-inc-btn" title="放大字号">A+</button>
+          </div>
+          <span class="mb-sep"></span>
+          <div class="mb-drop-wrap" id="progress-menu-wrap">
+            <button class="mb-item mb-drop-btn" id="progress-menu-btn" onclick="toggleProgressMenu()">💾 进度存取 ▾</button>
+            <div class="win-dropdown" id="progress-dropdown">
+              <button class="wd-item" onclick="closeProgressMenu(); exportJsonBackup();">
+                <span>💾 导出进度备份 (.json)</span>
+                <small>换电脑前保存全部进度与代码</small>
+              </button>
+              <button class="wd-item" onclick="closeProgressMenu(); triggerImportJson();">
+                <span>📂 加载进度文件 (.json)</span>
+                <small>放入备份文件恢复历史进度</small>
+              </button>
+              <div class="sm-sep"></div>
+              <button class="wd-item" onclick="closeProgressMenu(); exportMarkdownReport();">
+                <span>📝 导出 AI 复盘报告 (.md)</span>
+                <small>交给 AI 分析错题与复习计划</small>
+              </button>
+              <div class="sm-sep"></div>
+              <button class="wd-item danger" onclick="closeProgressMenu(); resetAllProgress();">
+                <span>🗑️ 重置全部本地进度</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WINDOW BODY: 5 SWITCHABLE PROGRAMS -->
+      <div class="win-body">
+        <!-- PROGRAM 1: SYSTEMATIC LEARNING (EXPLORER TREE + .CHM DOC + BOTTOM PYTHON SHELL) -->
+        <section class="app-pane active" id="view-learn">
+          <div class="explorer-toolbar">
+            <button class="w98-btn" id="learn-prev-btn">◀ 上一节</button>
+            <button class="w98-btn" id="learn-next-btn">下一节 ▶</button>
+            <span class="tb-sep"></span>
+            <span class="addr-lbl">地址(D):</span>
+            <div class="addr-box" id="learn-addr">C:\IS5312\Week_01\w1-1.py</div>
+            <span class="prog-stat-box" id="learn-prog-text">已通过 0/31</span>
+          </div>
+
+          <div class="explorer-split" id="learn-split" data-view-split="learn">
+            <!-- Left: Classic Folder Tree -->
+            <aside class="tree-pane" id="learn-tree-pane">
+              <div class="pane-cap">📂 课程文件夹 (Week 01–12)</div>
+              <div class="tree-scroll" id="syllabus-tree"></div>
+            </aside>
+            <div class="win-splitter win-split-h" data-split-h="learn" title="左右拖动调节目录宽度（双击恢复默认）"></div>
+
+            <!-- Right: Vertical Split (Top Manual Doc + Bottom Authentic Jupyter Notebook) -->
+            <div class="work-vertical" data-work-v="learn">
+              <div class="doc-pane" id="learn-doc"></div>
+              <div class="win-splitter win-split-v" data-split-v="learn" title="上下拖动调节讲义与代码区高度（双击恢复默认）"></div>
+              <div class="jp-host" id="learn-jp-host"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROGRAM 2: SOME EXERCISES (37 BILINGUAL EXERCISES + BOTTOM PYTHON SHELL) -->
+        <section class="app-pane" id="view-exercises">
+          <div class="explorer-toolbar">
+            <button class="w98-btn" id="ex-prev-btn">◀ 上一题</button>
+            <button class="w98-btn" id="ex-next-btn">下一题 ▶</button>
+            <span class="tb-sep"></span>
+            <button class="w98-btn" id="ex-done-btn">☐ 标为已完成</button>
+            <span class="tb-sep"></span>
+            <div class="radio-group" id="ex-lang-toggle">
+              <button class="w98-btn sm active-depress" data-lang="bi">中英对照</button>
+              <button class="w98-btn sm" data-lang="zh">纯中文</button>
+              <button class="w98-btn sm" data-lang="en">纯英文</button>
+            </div>
+            <span class="prog-stat-box" id="ex-prog-text">已完成 0/37</span>
+          </div>
+
+          <div class="explorer-split" id="ex-split" data-view-split="exercises">
+            <!-- Left: Categorized 37 Exercises -->
+            <aside class="tree-pane" id="ex-tree-pane">
+              <div class="pane-cap">📝 Some Exercises (37 题)</div>
+              <div class="ex-cat-bar" id="ex-filter-chips"></div>
+              <div class="tree-scroll" id="ex-sidebar-list"></div>
+            </aside>
+            <div class="win-splitter win-split-h" data-split-h="exercises" title="左右拖动调节题单宽度（双击恢复默认）"></div>
+
+            <!-- Right: Top Bilingual Problem Doc + Bottom Authentic Jupyter Notebook -->
+            <div class="work-vertical" data-work-v="exercises">
+              <div class="doc-pane" id="ex-problem-body"></div>
+              <div class="win-splitter win-split-v" data-split-v="exercises" title="上下拖动调节题面与代码区高度（双击恢复默认）"></div>
+              <div class="jp-host" id="ex-jp-host"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROGRAM 2B: FINAL LAB TEST SAMPLE QUESTIONS (Q1-Q4 FULL BILINGUAL + LIVE PYTHON) -->
+        <section class="app-pane" id="view-sample">
+          <div class="explorer-toolbar">
+            <button class="w98-btn" id="samp-prev-btn">◀ 上一大题</button>
+            <button class="w98-btn" id="samp-next-btn">下一大题 ▶</button>
+            <span class="tb-sep"></span>
+            <a class="w98-btn sm" href="resources/exam/IS5312_Final_Lab_Test_Sample_Questions.pdf" target="_blank" style="text-decoration:none;">📄 打开官方原卷 PDF</a>
+            <span class="prog-stat-box" id="samp-weight-box" style="margin-left:auto;">分值权重 22%</span>
+          </div>
+
+          <div class="explorer-split" id="sample-split" data-view-split="sample">
+            <aside class="tree-pane">
+              <div class="pane-cap">🧪 期末样题原卷（4 大题）</div>
+              <div class="tree-scroll" id="sample-sidebar-list"></div>
+            </aside>
+            <div class="win-splitter win-split-h" data-split-h="sample" title="左右拖动调节题目列表宽度（双击恢复默认）"></div>
+
+            <div class="work-vertical" data-work-v="sample">
+              <div class="doc-pane" id="sample-problem-body"></div>
+              <div class="win-splitter win-split-v" data-split-v="sample" title="上下拖动调节试卷与代码区高度（双击恢复默认）"></div>
+              <div class="jp-host" id="samp-jp-host"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROGRAM 2C: DOWNLOADABLE STUDY MATERIALS (PPTS, EXAM PACK, PRINTABLE PDFS) -->
+        <section class="app-pane" id="view-resources">
+          <div class="explorer-toolbar">
+            <div class="ex-cat-bar inline" id="res-filters"></div>
+            <span class="prog-stat-box" id="res-count-box" style="margin-left:auto;">共 34 份资料</span>
+          </div>
+          <div class="scroll-canvas" id="resources-list"></div>
+        </section>
+
+        <!-- PROGRAM 3: HIGH-FREQUENCY VOCAB (CLASSIC CARDFILE.EXE) -->
+        <section class="app-pane" id="view-vocab">
+          <div class="explorer-toolbar">
+            <div class="ex-cat-bar inline" id="vocab-filters"></div>
+            <button class="w98-btn" id="vocab-flip-all-btn" style="margin-left:auto;">全部展开</button>
+          </div>
+          <div class="scroll-canvas">
+            <div class="cardfile-grid" id="vocab-grid"></div>
+          </div>
+        </section>
+
+        <!-- PROGRAM 4: MISTAKES & ERROR LOG (CLASSIC EVENT_VIEWER.EXE + AI EXPORT) -->
+        <section class="app-pane" id="view-mistakes">
+          <div class="explorer-toolbar">
+            <button class="w98-btn sm active-depress" id="ev-tab-mistakes">待重做错题 (<span id="ev-m-cnt">0</span>)</button>
+            <button class="w98-btn sm" id="ev-tab-errors">全部报错记录 (<span id="ev-e-cnt">0</span>)</button>
+            <span class="tb-sep"></span>
+            <button class="w98-btn sm primary" id="export-copy-ai-btn">📋 复制给 AI 复盘</button>
+            <button class="w98-btn sm accent" id="export-md-btn">💾 导出复盘报告 (.md)</button>
+            <button class="w98-btn sm" id="export-json-btn">💾 导出完整数据 (.json)</button>
+            <button class="w98-btn sm" id="import-json-btn">📂 导入进度 (.json)</button>
+            <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div class="scroll-canvas" id="mistakes-list"></div>
+        </section>
+
+        <!-- PROGRAM 5: EXAM PREP & JUPYTER ONBOARDING (EXAM_SETUP.CPL) -->
+        <section class="app-pane" id="view-prep">
+          <div class="scroll-canvas">
+            <div class="cpl-grid">
+              <div class="cpl-col">
+                <fieldset class="win-group">
+                  <legend>⏰ 12月4日 机考时间与考场规则</legend>
+                  <div class="cpl-info">
+                    <div><b>考试时间：</b>2026年12月4日（周五）19:00–19:20 装机准备，19:20–21:30 正式作答（130 分钟）</div>
+                    <div><b>考场教室：</b>LI-G600 / LI-3610 / LI-4208 / LI-4307 / LI-4400 / LI-4412（当天 09:00 Canvas 查座）</div>
+                    <div><b>考试要求：</b>全程断网 · 仅限 <b>Jupyter Notebook</b> · 纸质开卷不限页数 · 严禁 AI 与电子设备</div>
+                    <div style="margin-top:5px; padding-top:5px; border-top:1px dashed #999;"><b>免责声明：</b>本站及开卷参考手册基于课程 Canvas 资料结合 AI 辅助整理，仅供复习参考；若存在表述或理解歧义，请一律以老师原始课件、样题及官方须知为准。</div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="win-group">
+                  <legend>📋 考前准备核对清单</legend>
+                  <div class="win-checklist" id="exam-checklist-box"></div>
+                </fieldset>
+              </div>
+
+              <div class="cpl-col">
+                <fieldset class="win-group">
+                  <legend>💻 Jupyter Notebook 零基础上手演练</legend>
+                  <div class="prep-sub">
+                    <div class="prep-sub-h">① 运行第一行代码（观察 In [ ] → In [1]）</div>
+                    <div class="win-jp-box">
+                      <div class="win-jp-top">
+                        <span>FirstDemo.ipynb</span>
+                        <button class="w98-btn sm primary" id="prep-run1-btn">▶ Run (Shift+Enter)</button>
+                      </div>
+                      <div class="win-jp-code"><span id="prep-p1" class="jp-tag">In [ ]:</span> print("Hello IS5312! 环境测试正常")</div>
+                      <div class="dos-mini" id="prep-o1" style="display:none;"></div>
+                    </div>
+                    <div class="prep-hint">提示：若一直显示 <code>In [*]:</code> 说明正在执行或停在 <code>input()</code> 等回车；点顶部 Kernel → Interrupt 停止，绝不重启电脑。</div>
+                  </div>
+
+                  <div class="prep-sub">
+                    <div class="prep-sub-h">② 执行顺序与 NameError 体验</div>
+                    <div class="win-jp-box">
+                      <div class="win-jp-top">
+                        <span>OrderDemo.ipynb</span>
+                        <div style="display:flex; gap:5px;">
+                          <button class="w98-btn sm" id="prep-ord1-btn">▶ 运行第 1 格</button>
+                          <button class="w98-btn sm" id="prep-ord2-btn">▶ 运行第 2 格</button>
+                        </div>
+                      </div>
+                      <div class="win-jp-code"><span id="prep-op1" class="jp-tag">In [ ]:</span> score = 95</div>
+                      <div class="win-jp-code"><span id="prep-op2" class="jp-tag">In [ ]:</span> print("我的分数:", score)</div>
+                      <div class="dos-mini" id="prep-oo" style="display:none;"></div>
+                    </div>
+                    <div class="prep-hint">先点第 2 格会报 NameError；先跑第 1 格再跑第 2 格即可通过。</div>
+                  </div>
+
+                  <div class="prep-sub">
+                    <div class="prep-sub-h">③ 交卷前重命名、全部重跑与导出 HTML 步骤演练</div>
+                    <div class="win-jp-box">
+                      <div class="win-jp-top" style="flex-wrap:wrap; gap:6px;">
+                        <input id="prep-rename-inp" class="w98-input" value="Untitled" placeholder="ChanWaiting55667788Final" />
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                          <button class="w98-btn sm" id="prep-sub1-btn">① 修改文件名</button>
+                          <button class="w98-btn sm" id="prep-sub2-btn">② Restart &amp; Run All</button>
+                          <button class="w98-btn sm primary" id="prep-sub3-btn">③ Download as HTML</button>
+                        </div>
+                      </div>
+                      <div class="dos-mini" id="prep-sub-log">按要求将 Notebook 命名为「姓名+学号+Final」（不能有空格，例如 ChanWaiting55667788Final），再依次执行全部重跑与导出 HTML。</div>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CLASSIC WINDOWS STATUS BAR -->
+      <div class="win-statusbar">
+        <div class="sb-cell flex1" id="win-status-msg">就绪 — IS5312 在线学习网站</div>
+        <div class="sb-cell" id="global-kernel-pill">⚪ Python 待启动</div>
+        <div class="sb-cell" id="status-count-cell">31 课程 · 37 练习 · 4 样题 · 34 资料</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSIC START MENU POPUP -->
+  <div class="start-menu" id="start-menu">
+    <div class="sm-banner"><span>IS5312 <b>2000</b></span></div>
+    <div class="sm-items">
+      <button class="sm-btn" onclick="switchView('learn'); closeStartMenu();">📁 系统学习 (Weeks 1–12)</button>
+      <button class="sm-btn" onclick="switchView('exercises'); closeStartMenu();">📝 Some Exercises (37 题)</button>
+      <button class="sm-btn" onclick="switchView('sample'); closeStartMenu();">🧪 期末样题 (Lab Test Q1–Q4)</button>
+      <button class="sm-btn" onclick="switchView('mistakes'); closeStartMenu();">🩹 错题日志 &amp; AI 导出</button>
+      <button class="sm-btn" onclick="switchView('prep'); closeStartMenu();">⚙️ 考前准备 &amp; Jupyter 上手</button>
+      <button class="sm-btn" onclick="switchView('resources'); closeStartMenu();">📂 备考资料下载 (PPT/PDF/样题)</button>
+      <button class="sm-btn" onclick="switchView('vocab'); closeStartMenu();">🗂️ 高频词汇 (Cardfile)</button>
+      <div class="sm-sep"></div>
+      <button class="sm-btn" onclick="closeStartMenu(); exportJsonBackup();">💾 导出进度备份 (.json)</button>
+      <button class="sm-btn" onclick="closeStartMenu(); triggerImportJson();">📂 加载进度文件 (.json)</button>
+      <button class="sm-btn" onclick="closeStartMenu(); exportMarkdownReport();">📝 导出 AI 复盘报告 (.md)</button>
+      <button class="sm-btn" onclick="closeStartMenu(); resetAllProgress();">🗑️ 重置全部学习记录</button>
+    </div>
+  </div>
+
+  <!-- CLASSIC WINDOWS 98/2000 BOTTOM TASKBAR -->
+  <footer class="win-taskbar">
+    <button class="start-btn" id="start-btn" onclick="toggleStartMenu()">
+      <span class="win-flag">⊞</span><b>开始</b>
+    </button>
+    <div class="taskbar-sep"></div>
+    <div class="taskbar-apps">
+      <button class="tb-app active" data-view="learn">📁 系统学习</button>
+      <button class="tb-app" data-view="exercises">📝 Some Exercises</button>
+      <button class="tb-app" data-view="sample">🧪 期末样题</button>
+      <button class="tb-app" data-view="mistakes">🩹 错题日志 (<span id="mistake-badge">0</span>)</button>
+      <button class="tb-app" data-view="prep">⚙️ 考前准备</button>
+      <button class="tb-app" data-view="resources">📂 备考资料下载</button>
+      <button class="tb-app" data-view="vocab">🗂️ 高频词汇</button>
+    </div>
+    <div class="sys-tray">
+      <button class="tray-pill-btn" id="countdown-pill" title="距离 12月4日 19:00 进场（19:20 正式开考）· 点击查看提示">⏰ 计算中</button>
+      <span class="tray-sep">|</span>
+      <span id="tray-clock">00:00</span>
+    </div>
+  </footer>
+
+  <!-- CLASSIC WINDOWS 2000 SYSTEM TRAY BALLOON TIP -->
+  <div class="tray-balloon" id="tray-balloon" role="status" aria-live="polite">
+    <div class="tb-head">
+      <span id="tray-balloon-title">💡 考前小贴士</span>
+      <button class="tb-x" id="tray-balloon-close" title="关闭">×</button>
+    </div>
+    <div class="tb-msg" id="tray-balloon-msg"></div>
+  </div>
+
+  <!-- FIRST-VISIT INTERACTIVE USER GUIDE (WINDOWS 2000 WIZARD) -->
+  <div class="tour-overlay" id="tour-overlay" aria-hidden="true">
+    <div class="tour-ring" id="tour-ring"></div>
+    <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div class="tour-titlebar">
+        <span id="tour-title">使用指引</span>
+        <button class="win-ctrl-btn" id="tour-close-btn" title="关闭指引 (Esc)">×</button>
+      </div>
+      <div class="tour-body">
+        <div class="tour-step-badge" id="tour-step-badge">第 1 步 / 共 5 步</div>
+        <div class="tour-heading" id="tour-heading"></div>
+        <div class="tour-desc" id="tour-desc"></div>
+        <div class="tour-tip" id="tour-tip"></div>
+      </div>
+      <div class="tour-footer">
+        <button class="w98-btn sm" id="tour-skip-btn">跳过指引</button>
+        <div class="tour-nav-btns">
+          <button class="w98-btn sm" id="tour-prev-btn">◀ 上一步</button>
+          <button class="w98-btn sm accent" id="tour-next-btn">下一步 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lessons_w1_w6.js"></script>
+  <script src="lessons_w7_w13.js"></script>
+  <script src="exercise_datasets.js"></script>
+  <script src="some_exercises.js"></script>
+  <script src="final_sample.js"></script>
+  <script src="resources_manifest.js"></script>
+  <script src="vocab_and_prep.js"></script>
+  <script src="py_runner.js"></script>
+  <script src="jupyter_ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
