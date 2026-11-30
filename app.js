@@ -276,19 +276,22 @@ function renderLearnDoc() {
       </tbody>
     </table>
 
-    <div class="doc-sec-h"><span>三、本节编程练习</span></div>
+    <div class="doc-sec-h"><span>三、本节编程练习（中英双语 · 从头编写完整代码）</span></div>
     <div class="task-sticky">
-      <div class="task-sticky-h">📝 任务要求：</div>
+      ${p.enPrompt ? `<div class="task-bi-lbl">🇬🇧 English Task</div><p class="task-en-p">${escapeHtml(p.enPrompt)}</p>` : ""}
+      <div class="task-bi-lbl">🇨🇳 中文题意</div>
       <p>${escapeHtml(p.prompt)}</p>
       <div class="task-actions">
         <button class="w98-btn sm accent" onclick="setShellMode('practice', true)">✎ 切到练习写代码</button>
         <button class="w98-btn sm primary" onclick="setShellMode('practice'); runLearnCode(true);">✓ 检查答案</button>
-        <button class="w98-btn sm" onclick="toggleLessonSol()">显示 / 隐藏参考解法</button>
+        ${p.hint ? `<button class="w98-btn sm" onclick="toggleLessonHint()">💡 思路提示</button>` : ""}
+        <button class="w98-btn sm" onclick="toggleLessonSol()">显示 / 隐藏分步参考解法</button>
       </div>
+      ${p.hint ? `<div id="lesson-hint-box" class="task-hint-box" style="display:none;">💡 提示：${escapeHtml(p.hint)}</div>` : ""}
     </div>
     <div id="lesson-sol-card" style="display:none; margin-top:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <b style="font-size:12.5px;">参考解法：</b>
+        <b style="font-size:12.5px;">分步参考解法（按考试步骤分规范编写）：</b>
         <button class="w98-btn sm" onclick="loadLessonSolution()">载入下方编辑器</button>
       </div>
       <div class="code-paper">${escapeHtml(p.solution)}</div>
@@ -305,6 +308,10 @@ function loadExampleAndRun() {
 
 function toggleLessonSol() {
   const el = document.getElementById("lesson-sol-card");
+  if (el) el.style.display = el.style.display === "block" ? "none" : "block";
+}
+function toggleLessonHint() {
+  const el = document.getElementById("lesson-hint-box");
   if (el) el.style.display = el.style.display === "block" ? "none" : "block";
 }
 
@@ -328,7 +335,12 @@ function syncLearnShell(focusEditor = false) {
   const isPrac = shellMode === "practice";
   const key = les.id + (isPrac ? ":practice" : ":example");
   const fallback = isPrac ? les.practice.starter : les.example;
-  const code = state.lessonDrafts[key] !== undefined ? state.lessonDrafts[key] : fallback;
+  let saved = state.lessonDrafts[key];
+  if (isPrac && typeof saved === "string" && saved.includes("# TODO")) {
+    delete state.lessonDrafts[key];
+    saved = undefined;
+  }
+  const code = saved !== undefined ? saved : fallback;
 
   learnNB.load({
     filename: `Week_${les.weekNum}_${les.id}_${isPrac ? "practice" : "example"}.ipynb`,

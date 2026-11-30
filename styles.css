@@ -605,6 +605,9 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
 }
 .task-sticky-h { font-size: 13.5px; font-weight: 900; color: #663300; margin-bottom: 4px; }
 .task-sticky p { font-size: 13.2px; color: #111; margin-bottom: 8px; }
+.task-bi-lbl { font-size: calc(12px * var(--fs, 1)); font-weight: 900; color: var(--win-navy); margin-bottom: 2px; }
+.task-en-p { font-family: "Georgia", "Times New Roman", "Segoe UI", serif; font-size: calc(14px * var(--fs, 1)) !important; line-height: 1.55; padding-bottom: 6px; border-bottom: 1px dashed #C8BC7A; margin-bottom: 7px !important; }
+.task-hint-box { margin-top: 8px; padding: 6px 9px; background: #FFFDF2; border: 1px dashed #B59F3B; font-size: calc(12.5px * var(--fs, 1)); color: #4A3800; }
 .task-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .prompt-block {
@@ -1746,6 +1749,9 @@ body.dark-mode .tour-tip {
 }
 body.dark-mode .task-sticky-h { color: #FFD97D; }
 body.dark-mode .task-sticky p { color: #F2E9C8; }
+body.dark-mode .task-bi-lbl { color: #9AC9FF; }
+body.dark-mode .task-en-p { border-bottom-color: #6B5F2E; color: #FAF3D8; }
+body.dark-mode .task-hint-box { background: #262314; border-color: #7D6D32; color: #FFE394; }
 body.dark-mode .prompt-block { background: #232831; border-color: #3E4756; color: #E2E8F0; }
 body.dark-mode .prompt-block.zh { background: #1E2833; border-left-color: #4A9BE8; }
 body.dark-mode .prompt-block.en { background: #22262E; border-left-color: #6E788A; }
