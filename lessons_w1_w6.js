@@ -46,7 +46,7 @@ const WEEKS_PART1 = [
           "prompt": "定义变量 course = \"IS5312\" 和 credits = 3，在一行中精确输出：IS5312: 3。",
           "starter": "# Write your complete code below (define variables and print the output)\n",
           "solution": "# Step 1: Define variables\ncourse = \"IS5312\"\ncredits = 3\n\n# Step 2: Print in the required format\nprint(course, credits, sep=\": \")",
-          "testCode": "assert _out.strip() == \"IS5312: 3\", f\"期望打印 'IS5312: 3'，实际输出: {_out.strip()!r}\"\nassert \"course\" in _ns, \"未找到变量 course，请检查拼写\"\nassert _ns[\"course\"] == \"IS5312\", f\"course 应为字符串 'IS5312'，实际为 {_ns['course']!r}\"\nassert \"credits\" in _ns, \"未找到变量 credits，请检查拼写\"\nassert _ns[\"credits\"] == 3 and type(_ns[\"credits\"]) is int, f\"credits 应为整数 3（不要加引号），实际为 {_ns['credits']!r}（类型：{type(_ns['credits']).__name__}）\"",
+          "testCode": "assert _match_str([_out], \"IS5312: 3\", \"打印输出\"), f\"期望打印 'IS5312: 3'，实际输出: {_out.strip()!r}\"\nassert \"course\" in _ns, \"未找到变量 course，请检查拼写\"\nassert _ns[\"course\"] == \"IS5312\", f\"course 应为字符串 'IS5312'，实际为 {_ns['course']!r}\"\nassert \"credits\" in _ns, \"未找到变量 credits，请检查拼写\"\nassert _ns[\"credits\"] == 3 and type(_ns[\"credits\"]) is int, f\"credits 应为整数 3（不要加引号），实际为 {_ns['credits']!r}（类型：{type(_ns['credits']).__name__}）\"",
           "enPrompt": "Create two variables: course = \"IS5312\" and credits = 3. Print them on a single line in the exact format: IS5312: 3.",
           "hint": "可以用 print(course, credits, sep=\": \") 或 f-string 实现。"
         }
@@ -160,7 +160,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 earnings = 120000 和 cost = 80000，计算 roi = (earnings - cost) / cost，并用 f-string 精确打印：ROI: 50.00%",
           "starter": "# Write your complete code below (define earnings & cost, compute roi, and print)\n",
           "solution": "# Step 1: Define earnings and cost\nearnings = 120000\ncost = 80000\n\n# Step 2: Calculate ROI\nprofit = earnings - cost\nroi = profit / cost\n\n# Step 3: Format and print as percentage\noutput = f\"ROI: {roi:.2%}\"\nprint(output)",
-          "testCode": "assert _out.strip() == \"ROI: 50.00%\", f\"期望打印 'ROI: 50.00%'，实际输出: {_out.strip()!r}\"\nif \"roi\" not in _ns:\n    _notes.append(\"输出格式完全正确！建议把中间计算结果也存入变量 roi，方便考场拿步骤分。\")",
+          "testCode": "assert _match_str([_out], \"ROI: 50.00%\", \"打印输出\"), f\"期望打印 'ROI: 50.00%'，实际输出: {_out.strip()!r}\"\nif \"roi\" not in _ns:\n    _notes.append(\"输出格式正确！建议把中间计算结果也存入变量 roi，方便考场拿步骤分。\")",
           "enPrompt": "Define earnings = 120000 and cost = 80000. Compute roi = (earnings - cost) / cost, then use an f-string to print the exact line: ROI: 50.00%",
           "hint": "百分比保留两位小数可使用 f\"{roi:.2%}\"。"
         }
@@ -190,12 +190,16 @@ const WEEKS_PART1 = [
             "p": "s[::2] 每隔一个取一次；s[::-1] 步长为 -1，直接把整个字符串或列表倒序反转！"
           }
         ],
-        "syntax": "s = \"PYTHON\"\ns[1:4]   # \"YTH\" (索引 1,2,3)\ns[:3]    # \"PYT\"\ns[-1]    # \"N\"\ns[::-1]  # \"NOHTYP\" (反转)",
+        "syntax": "s = \"PYTHON\"\ns[1:4]   # \"YTH\" (索引 1,2,3，不含 4)\ns[:3]    # \"PYT\" (省略 start，从 0 到 2)\ns[3:]    # \"HON\" (省略 end，从 3 到结尾)\ns[-1]    # \"N\"   (倒数第 1 个)\ns[::-1]  # \"NOHTYP\" (步长 -1 反转)",
         "example": "phone = \"9876543219\"\nformatted = f\"({phone[:3]}) {phone[3:6]}-{phone[6:]}\"\nprint(\"电话格式:\", formatted)\nprint(\"倒序:\", \"PYTHON\"[::-1])\nprint(\"隔位取:\", \"ABCDEF\"[::2])",
         "walkthrough": [
           {
+            "line": "phone = \"9876543219\"",
+            "note": "先定义待切片的字符串变量 phone（共 10 位，索引 0~9）。"
+          },
+          {
             "line": "phone[:3]",
-            "note": "取索引 0,1,2 → \"987\"。"
+            "note": "省略 start，取索引 0,1,2 → \"987\"。"
           },
           {
             "line": "phone[3:6]",
@@ -203,7 +207,7 @@ const WEEKS_PART1 = [
           },
           {
             "line": "phone[6:]",
-            "note": "从索引 6 一直取到结尾 → \"3219\"。"
+            "note": "省略 end，从索引 6 一直取到结尾 → \"3219\"。"
           },
           {
             "line": "\"PYTHON\"[::-1]",
@@ -211,11 +215,11 @@ const WEEKS_PART1 = [
           }
         ],
         "practice": {
-          "prompt": "定义 digits = \"8521234567\"，用切片构造变量 result = \"(852) 123-4567\"，再将 digits 反转存入 rev，最后打印 result。",
+          "prompt": "定义 digits = \"8521234567\"，用切片构造变量 result = \"(852) 123-4567\"，再将 digits 反转存入 rev，最后打印 result 和 rev。",
           "starter": "# Write your complete code below (define digits, slice into result & rev, and print)\n",
-          "solution": "# Step 1: Define the digit string\ndigits = \"8521234567\"\n\n# Step 2: Slice into three parts\narea = digits[:3]\nmid = digits[3:6]\nlast = digits[6:]\n\n# Step 3: Build formatted phone string and reversed string\nresult = f\"({area}) {mid}-{last}\"\nrev = digits[::-1]\n\n# Step 4: Print the result\nprint(result)",
-          "testCode": "_has_phone = (\"result\" in _ns and _ns[\"result\"] == \"(852) 123-4567\") or \"(852) 123-4567\" in _out or any(v == \"(852) 123-4567\" for v in _ns.values())\n_has_rev = (\"rev\" in _ns and _ns[\"rev\"] == \"7654321258\") or \"7654321258\" in _out or any(v == \"7654321258\" for v in _ns.values())\nassert _has_phone, f\"未得到格式化号码 '(852) 123-4567'，当前 result={_ns.get('result')!r}，输出={_out.strip()!r}\"\nassert _has_rev, f\"未得到反转字符串 '7654321258'（提示：用 digits[::-1]），当前 rev={_ns.get('rev')!r}\"\nif \"result\" not in _ns or \"rev\" not in _ns:\n    _notes.append(\"切片和反转结果都正确！考试时如题干指定了变量名 result / rev，记得按要求命名。\")",
-          "enPrompt": "Define digits = \"8521234567\". Use string slicing to build result = \"(852) 123-4567\", reverse digits into rev, and print result.",
+          "solution": "# Step 1: Define the digit string\ndigits = \"8521234567\"\n\n# Step 2: Slice into three parts\narea = digits[:3]\nmid = digits[3:6]\nlast = digits[6:]\n\n# Step 3: Build formatted phone string and reversed string\nresult = f\"({area}) {mid}-{last}\"\nrev = digits[::-1]\n\n# Step 4: Print both result and rev\nprint(result)\nprint(rev)",
+          "testCode": "_phone_cands = [_ns.get(\"result\"), _out] + [v for v in _ns.values() if isinstance(v, str)]\n_rev_cands = [_ns.get(\"rev\"), _out] + [v for v in _ns.values() if isinstance(v, str)]\nassert _match_str(_phone_cands, \"(852) 123-4567\", \"电话号码格式\"), f\"未得到格式化号码 '(852) 123-4567'，当前 result={_ns.get('result')!r}，输出={_out.strip()!r}\"\nassert _match_str(_rev_cands, \"7654321258\", \"反转字符串\"), f\"未得到反转字符串 '7654321258'（提示：用 digits[::-1]），当前 rev={_ns.get('rev')!r}\"\nif \"result\" not in _ns or \"rev\" not in _ns:\n    _notes.append(\"切片和反转结果都正确！考试时如题干指定了变量名 result / rev，记得按要求命名。\")",
+          "enPrompt": "Define digits = \"8521234567\". Use string slicing to build result = \"(852) 123-4567\", reverse digits into rev, and print both result and rev.",
           "hint": "分三段切片 digits[:3]、digits[3:6]、digits[6:]，反转用 digits[::-1]。"
         }
       },
@@ -224,7 +228,7 @@ const WEEKS_PART1 = [
         "title": "字符串常用方法与转义符",
         "concept": [
           {
-            "h": "文本清洗黄金连招",
+            "h": "常用字符串清洗方法",
             "p": ".strip() 去掉首尾空格和换行符 \\n；.split(\",\") 按逗号拆成列表；.lower()/.upper() 统一大小写；.replace(旧, 新) 替换文字。"
           },
           {
@@ -256,7 +260,7 @@ const WEEKS_PART1 = [
           "prompt": "定义 line = \"  HK,SZ,SH  \\n\"，先去掉首尾空白与换行，再按逗号拆分为列表 cities，最后用 \" / \" 拼接存入 joined 并打印。",
           "starter": "# Write your complete code below (from defining line to printing joined)\n",
           "solution": "# Step 1: Define the raw string\nline = \"  HK,SZ,SH  \\n\"\n\n# Step 2: Remove leading/trailing whitespace and newline\ncleaned = line.strip()\n\n# Step 3: Split by comma into a list\ncities = cleaned.split(\",\")\n\n# Step 4: Join with \" / \" and print\njoined = \" / \".join(cities)\nprint(joined)",
-          "testCode": "_ok_c = (\"cities\" in _ns and _ns[\"cities\"] == [\"HK\", \"SZ\", \"SH\"]) or any(v == [\"HK\", \"SZ\", \"SH\"] for v in _ns.values())\n_ok_j = (\"joined\" in _ns and _ns[\"joined\"] == \"HK / SZ / SH\") or \"HK / SZ / SH\" in _out or any(v == \"HK / SZ / SH\" for v in _ns.values())\nassert _ok_j, f\"期望拼接结果 'HK / SZ / SH'，当前 joined={_ns.get('joined')!r}，输出={_out.strip()!r}\"\nassert _ok_c, f\"请先用 .strip().split(',') 拆出列表 ['HK', 'SZ', 'SH']，当前 cities={_ns.get('cities')!r}\"\nif \"cities\" not in _ns or \"joined\" not in _ns:\n    _notes.append(\"拆分与拼接结果都正确！考试时建议按题目要求命名为 cities 和 joined。\")",
+          "testCode": "_ok_c = (\"cities\" in _ns and _ns[\"cities\"] == [\"HK\", \"SZ\", \"SH\"]) or any(v == [\"HK\", \"SZ\", \"SH\"] for v in _ns.values())\n_j_cands = [_ns.get(\"joined\"), _out] + [v for v in _ns.values() if isinstance(v, str)]\nassert _match_str(_j_cands, \"HK / SZ / SH\", \"拼接结果\"), f\"期望拼接结果 'HK / SZ / SH'，当前 joined={_ns.get('joined')!r}，输出={_out.strip()!r}\"\nassert _ok_c, f\"请先用 .strip().split(',') 拆出列表 ['HK', 'SZ', 'SH']，当前 cities={_ns.get('cities')!r}\"\nif \"cities\" not in _ns or \"joined\" not in _ns:\n    _notes.append(\"拆分与拼接结果都正确！考试时建议按题目要求命名为 cities 和 joined。\")",
           "enPrompt": "Define line = \"  HK,SZ,SH  \\n\". Remove leading/trailing whitespace and newline, split by \",\" into a list cities, join cities with \" / \" into joined, and print joined.",
           "hint": "先用 .strip() 清理空白，再用 .split(\",\") 拆分，最后用 \" / \".join(cities) 拼接。"
         }
@@ -328,7 +332,7 @@ const WEEKS_PART1 = [
           "prompt": "定义元组 res = (True, 4.3333)，将其解包为 ready 和 avg_score 两个变量，并精确打印：Ready: True, Avg: 4.33",
           "starter": "# Write your complete code below (define res, unpack into ready & avg_score, and print)\n",
           "solution": "# Step 1: Define the tuple\nres = (True, 4.3333)\n\n# Step 2: Unpack into two variables\nready, avg_score = res\n\n# Step 3: Print in the required format\nprint(f\"Ready: {ready}, Avg: {avg_score:.2f}\")",
-          "testCode": "assert _out.strip() == \"Ready: True, Avg: 4.33\", f\"期望打印 'Ready: True, Avg: 4.33'，实际输出: {_out.strip()!r}\"\nif \"ready\" not in _ns or \"avg_score\" not in _ns:\n    _notes.append(\"输出格式完全正确！建议先解包成 ready, avg_score = res，代码可读性更高。\")",
+          "testCode": "assert _match_str([_out], \"Ready: True, Avg: 4.33\", \"打印输出\"), f\"期望打印 'Ready: True, Avg: 4.33'，实际输出: {_out.strip()!r}\"\nif \"ready\" not in _ns or \"avg_score\" not in _ns:\n    _notes.append(\"输出格式正确！建议先解包成 ready, avg_score = res，代码可读性更高。\")",
           "enPrompt": "Define tuple res = (True, 4.3333). Unpack it into two variables ready and avg_score, and print the exact line: Ready: True, Avg: 4.33",
           "hint": "元组解包写法为 ready, avg_score = res，输出保留两位小数用 :.2f。"
         }

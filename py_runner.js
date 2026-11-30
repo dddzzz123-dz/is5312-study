@@ -188,10 +188,27 @@ finally:
 
 _out = _out_buf.getvalue()
 _notes = []
+def _norm_sp(s):
+    return "".join(str(s).split())
+def _vis_sp(s):
+    return str(s).replace(" ", "␣")
+def _match_str(candidates, expected, label="输出"):
+    cands = [str(c) for c in candidates if c is not None and str(c) != ""]
+    for c in cands:
+        if expected in c:
+            return True
+    exp_ns = _norm_sp(expected)
+    for c in cands:
+        for line in c.splitlines():
+            if exp_ns and exp_ns in _norm_sp(line):
+                _notes.append(f"{label}内容正确已通过！仅空格位置略有差异：标准为「{_vis_sp(expected)}」，你写的是「{_vis_sp(line.strip())}」（␣ 表示空格）。")
+                return True
+    return False
+
 if _ok and __test_code__.strip():
     _graded = True
     try:
-        _gns = {"_ns": _ns, "_out": _out, "_imgs": _imgs, "_notes": _notes, "__user_code__": __user_code__}
+        _gns = {"_ns": _ns, "_out": _out, "_imgs": _imgs, "_notes": _notes, "_match_str": _match_str, "__user_code__": __user_code__}
         exec(__test_code__, _gns)
         _passed = True
         _grade_msg = ""

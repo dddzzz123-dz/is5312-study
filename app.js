@@ -267,9 +267,10 @@ function renderLearnDoc() {
     ${les.demo ? `<div class="win-demo-box"><div style="font-size:12px; font-weight:900; color:var(--win-navy); margin-bottom:5px;">🎬 交互演示</div><div id="lesson-demo-mount"></div></div>` : ""}
 
     <div class="doc-sec-h">
-      <span>二、示例代码逐行解析</span>
-      <button class="w98-btn sm" onclick="loadExampleAndRun()">▶ 发送至下方终端运行</button>
+      <span>二、完整示例代码与逐行解析</span>
+      <button class="w98-btn sm" onclick="loadExampleAndRun()">▶ 在下方 Jupyter 运行</button>
     </div>
+    <div class="code-paper">${escapeHtml(les.example)}</div>
     <table class="walk-table">
       <tbody>
         ${les.walkthrough.map(w => `<tr><td class="wc">${escapeHtml(w.line)}</td><td>${escapeHtml(w.note)}</td></tr>`).join("")}

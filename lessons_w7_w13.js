@@ -117,7 +117,7 @@ const WEEKS_PART2 = [
           "prompt": "定义类 Rectangle：__init__(self, width, height) 保存宽高，area(self) 返回面积，__str__(self) 返回 \"Rect(宽x高)\"（如 Rect(4x5)）。创建 Rectangle(4, 5) 并打印对象及面积。",
           "starter": "# Write your complete code below (define class Rectangle, create an object, and print)\n",
           "solution": "# Step 1: Define class Rectangle\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def __str__(self):\n        return f\"Rect({self.width}x{self.height})\"\n\n# Step 2: Create an object and print its string form and area\nr = Rectangle(4, 5)\nprint(r)\nprint(\"Area:\", r.area())",
-          "testCode": "R = _ns.get(\"Rectangle\")\nassert isinstance(R, type), \"未找到类 Rectangle，请检查 class Rectangle: 拼写\"\nt = R(3, 7)\nassert t.area() == 21, f\"Rectangle(3, 7).area() 应返回 21，实际返回 {t.area()!r}\"\nassert str(t) == \"Rect(3x7)\", f\"__str__() 应返回 'Rect(3x7)'，实际返回 {str(t)!r}\"",
+          "testCode": "R = _ns.get(\"Rectangle\")\nassert isinstance(R, type), \"未找到类 Rectangle，请检查 class Rectangle: 拼写\"\nt = R(3, 7)\nassert t.area() == 21, f\"Rectangle(3, 7).area() 应返回 21，实际返回 {t.area()!r}\"\nassert _match_str([str(t)], \"Rect(3x7)\", \"__str__ 返回值\"), f\"__str__() 应返回 'Rect(3x7)'，实际返回 {str(t)!r}\"",
           "enPrompt": "Define a class Rectangle with __init__(self, width, height) storing width and height, a method area(self) returning width * height, and __str__(self) returning \"Rect(widthxheight)\" (e.g., \"Rect(4x5)\"). Create Rectangle(4, 5) and print the object and its area.",
           "hint": "__str__ 必须 return 字符串，不能直接写 print()。"
         }
