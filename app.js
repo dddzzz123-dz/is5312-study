@@ -8,6 +8,8 @@ const STORAGE_KEY = "is5312_win2k_v5";
 function defaultState() {
   return {
     passedLessons: {},
+    passedPractices: {},
+    passTimes: {},
     exDone: {},
     lessonDrafts: {},
     exDrafts: {},
@@ -40,6 +42,24 @@ function saveState() {
 }
 function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function formatLocalTime(isoOrDate, includeTz = false) {
+  if (!isoOrDate) return "";
+  const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+  if (isNaN(d.getTime())) return String(isoOrDate);
+  const pad = n => String(n).padStart(2, "0");
+  const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  if (!includeTz) return base;
+  const offMin = -d.getTimezoneOffset();
+  const sign = offMin >= 0 ? "+" : "-";
+  const hh = Math.floor(Math.abs(offMin) / 60);
+  const mm = Math.abs(offMin) % 60;
+  return `${base} (UTC${sign}${hh}${mm ? ":" + pad(mm) : ""})`;
+}
+function localFileStamp() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
 }
 function flatLessons() {
   return COURSE_WEEKS.flatMap(w => w.lessons.map(l => ({ ...l, weekId: w.id, weekNum: w.num, weekTitle: w.title })));
@@ -162,23 +182,62 @@ function updateTrayAndBadges() {
 
 /* ==================== PROGRAM 1: SYSTEMATIC LEARNING (W1-W13) ==================== */
 let activeLessonId = state.lastLessonId || "w1-1";
+let activePracticeIdx = 0;
 let shellMode = "example"; // example | practice
 let openWeeks = {};
 let learnNB = null, exNB = null, sampNB = null;
+
+function getLessonPractices(les) {
+  const list = [Object.assign({ label: "语法上手" }, les.practice)];
+  if (Array.isArray(les.extraPractices)) {
+    les.extraPractices.forEach((ep) => {
+      list.push(Object.assign({ label: ep.label || "场景实战" }, ep));
+    });
+  }
+  return list;
+}
+function isPracticePassed(lesId, pIdx) {
+  if (pIdx === 0 && state.passedLessons && state.passedLessons[lesId]) return true;
+  return !!(state.passedPractices && state.passedPractices[`${lesId}:${pIdx}`]);
+}
+function practiceDraftKey(lesId, pIdx) {
+  return pIdx === 0 ? `${lesId}:practice` : `${lesId}:practice:${pIdx}`;
+}
+function practiceMistakeKey(lesId, pIdx) {
+  return pIdx === 0 ? lesId : `${lesId}-p${pIdx + 1}`;
+}
 
 function getLesson(id) {
   const all = flatLessons();
   return all.find(l => l.id === id) || all[0];
 }
 
-function selectLesson(id, mode = "example") {
-  activeLessonId = id;
+function selectLesson(id, mode = "example", pIdx = 0) {
+  let cleanId = id;
+  let targetPIdx = pIdx;
+  const m = String(id || "").match(/^(.+)-p(\d+)$/);
+  if (m) {
+    cleanId = m[1];
+    targetPIdx = Math.max(0, parseInt(m[2], 10) - 1);
+  }
+  activeLessonId = cleanId;
+  const les = getLesson(cleanId);
+  const plist = getLessonPractices(les);
+  activePracticeIdx = Math.max(0, Math.min(targetPIdx, plist.length - 1));
   shellMode = mode;
-  state.lastLessonId = id;
+  state.lastLessonId = les.id;
   saveState();
-  const les = getLesson(id);
   openWeeks[les.weekId] = true;
   renderLearnView();
+}
+
+function selectPracticeIdx(idx, focusEditor = false) {
+  const les = getLesson(activeLessonId);
+  const list = getLessonPractices(les);
+  activePracticeIdx = Math.max(0, Math.min(idx, list.length - 1));
+  shellMode = "practice";
+  renderLearnDoc(true);
+  syncLearnShell(focusEditor);
 }
 
 function setShellMode(mode, focusEditor = false) {
@@ -242,7 +301,7 @@ function renderSyllabusTree() {
   }).join("");
 }
 
-function renderLearnDoc() {
+function renderLearnDoc(preserveScroll = false) {
   const all = flatLessons();
   const idx = all.findIndex(l => l.id === activeLessonId);
   const les = all[idx] || all[0];
@@ -250,8 +309,25 @@ function renderLearnDoc() {
   document.getElementById("learn-prev-btn").disabled = idx <= 0;
   document.getElementById("learn-next-btn").disabled = idx >= all.length - 1;
 
-  const p = les.practice;
+  const practices = getLessonPractices(les);
+  if (activePracticeIdx >= practices.length) activePracticeIdx = 0;
+  const p = practices[activePracticeIdx];
+  const passedCount = practices.filter((_, i) => isPracticePassed(les.id, i)).length;
   const doc = document.getElementById("learn-doc");
+  const prevScroll = preserveScroll ? doc.scrollTop : 0;
+
+  const pracTabsHtml = practices.length > 1
+    ? `<div class="prac-tab-bar">${practices.map((pr, i) => {
+        const done = isPracticePassed(les.id, i);
+        const active = i === activePracticeIdx;
+        return `<button class="w98-btn sm prac-tab ${active ? "active-depress" : ""} ${done ? "passed" : ""}" onclick="selectPracticeIdx(${i}, true)">${done ? "✓ " : ""}练习 ${i + 1} · ${escapeHtml(pr.label)}</button>`;
+      }).join("")}</div>`
+    : "";
+
+  const nextPracBtn = activePracticeIdx < practices.length - 1
+    ? `<button class="w98-btn sm" onclick="selectPracticeIdx(${activePracticeIdx + 1}, true)">下一练习 ▶</button>`
+    : "";
+
   doc.innerHTML = `
     <div class="doc-title-bar">
       <h1>${escapeHtml(les.title)} ${state.passedLessons[les.id] ? '<span style="color:#007700; font-size:14px;">[✓ 已通过]</span>' : ""}</h1>
@@ -277,16 +353,21 @@ function renderLearnDoc() {
       </tbody>
     </table>
 
-    <div class="doc-sec-h"><span>三、本节编程练习（中英双语 · 从头编写完整代码）</span></div>
+    <div class="doc-sec-h">
+      <span>三、本节编程练习（中英双语 · 共 ${practices.length} 题）</span>
+      <span style="font-size:12px; font-weight:700;">已通过 ${passedCount}/${practices.length}</span>
+    </div>
+    ${pracTabsHtml}
     <div class="task-sticky">
-      ${p.enPrompt ? `<div class="task-bi-lbl">🇬🇧 English Task</div><p class="task-en-p">${escapeHtml(p.enPrompt)}</p>` : ""}
-      <div class="task-bi-lbl">🇨🇳 中文题意</div>
+      ${p.enPrompt ? `<div class="task-bi-lbl">🇬🇧 English Task${practices.length > 1 ? ` · Exercise ${activePracticeIdx + 1}/${practices.length} (${escapeHtml(p.label)})` : ""}</div><p class="task-en-p">${escapeHtml(p.enPrompt)}</p>` : ""}
+      <div class="task-bi-lbl">🇨🇳 中文题意${isPracticePassed(les.id, activePracticeIdx) ? ' <span class="prac-done-badge">✓ 已通过</span>' : ""}</div>
       <p>${escapeHtml(p.prompt)}</p>
       <div class="task-actions">
         <button class="w98-btn sm accent" onclick="setShellMode('practice', true)">✎ 切到练习写代码</button>
         <button class="w98-btn sm primary" onclick="setShellMode('practice'); runLearnCode(true);">✓ 检查答案</button>
         ${p.hint ? `<button class="w98-btn sm" onclick="toggleLessonHint()">💡 思路提示</button>` : ""}
         <button class="w98-btn sm" onclick="toggleLessonSol()">显示 / 隐藏分步参考解法</button>
+        ${nextPracBtn}
       </div>
       ${p.hint ? `<div id="lesson-hint-box" class="task-hint-box" style="display:none;">💡 提示：${escapeHtml(p.hint)}</div>` : ""}
     </div>
@@ -299,7 +380,7 @@ function renderLearnDoc() {
     </div>`;
 
   if (les.demo) mountEmbeddedDemo(les.demo, "lesson-demo-mount");
-  doc.scrollTop = 0;
+  doc.scrollTop = prevScroll;
 }
 
 function loadExampleAndRun() {
@@ -318,8 +399,10 @@ function toggleLessonHint() {
 
 function loadLessonSolution() {
   const les = getLesson(activeLessonId);
+  const practices = getLessonPractices(les);
+  const p = practices[activePracticeIdx] || practices[0];
   shellMode = "practice";
-  state.lessonDrafts[les.id + ":practice"] = les.practice.solution;
+  state.lessonDrafts[practiceDraftKey(les.id, activePracticeIdx)] = p.solution;
   saveState();
   syncLearnShell(true);
 }
@@ -333,22 +416,27 @@ function runLearnCode(doGrade) {
 function syncLearnShell(focusEditor = false) {
   if (!learnNB) return;
   const les = getLesson(activeLessonId);
+  const practices = getLessonPractices(les);
+  if (activePracticeIdx >= practices.length) activePracticeIdx = 0;
+  const curPrac = practices[activePracticeIdx];
+  const pIdxSnap = activePracticeIdx;
   const isPrac = shellMode === "practice";
-  const key = les.id + (isPrac ? ":practice" : ":example");
-  const fallback = isPrac ? les.practice.starter : les.example;
+  const key = isPrac ? practiceDraftKey(les.id, pIdxSnap) : `${les.id}:example`;
+  const fallback = isPrac ? curPrac.starter : les.example;
   let saved = state.lessonDrafts[key];
   if (isPrac && typeof saved === "string" && saved.includes("# TODO")) {
     delete state.lessonDrafts[key];
     saved = undefined;
   }
   const code = saved !== undefined ? saved : fallback;
+  const fnameSuffix = isPrac ? (pIdxSnap === 0 ? "practice" : `practice_${pIdxSnap + 1}`) : "example";
 
   learnNB.load({
-    filename: `Week_${les.weekNum}_${les.id}_${isPrac ? "practice" : "example"}.ipynb`,
-    nsKey: `learn_${les.id}_${shellMode}`,
+    filename: `Week_${les.weekNum}_${les.id}_${fnameSuffix}.ipynb`,
+    nsKey: `learn_${les.id}_${shellMode}_${pIdxSnap}`,
     mode: shellMode,
     code,
-    testCode: isPrac ? les.practice.testCode : "",
+    testCode: isPrac ? curPrac.testCode : "",
     onModeSwitch: (m) => setShellMode(m, true),
     onReset: () => {
       delete state.lessonDrafts[key];
@@ -363,25 +451,36 @@ function syncLearnShell(focusEditor = false) {
       if (!state.runStats) state.runStats = { totalRuns: 0, totalErrors: 0, lastActive: "" };
       state.runStats.totalRuns++;
       state.runStats.lastActive = new Date().toISOString();
+      const mKey = practiceMistakeKey(les.id, pIdxSnap);
+      const itemTitle = pIdxSnap === 0 ? les.title : `${les.title}（练习 ${pIdxSnap + 1}）`;
       if (res.graded) {
         if (res.passed) {
-          state.passedLessons[les.id] = true;
-          state.mistakes = state.mistakes.filter(m => m.lessonId !== les.id);
+          if (!state.passedPractices) state.passedPractices = {};
+          if (!state.passTimes) state.passTimes = {};
+          const nowIso = new Date().toISOString();
+          state.passedPractices[`${les.id}:${pIdxSnap}`] = true;
+          state.passTimes[`${les.id}:${pIdxSnap}`] = nowIso;
+          if (pIdxSnap === 0) {
+            state.passedLessons[les.id] = true;
+            state.passTimes[les.id] = nowIso;
+          }
+          state.mistakes = state.mistakes.filter(m => m.lessonId !== mKey);
           saveState();
           renderSyllabusTree();
+          renderLearnDoc(true);
           updateTrayAndBadges();
         } else {
-          recordMistake(les, res.gradeMsg, ranCode);
+          recordMistake(les, res.gradeMsg, ranCode, pIdxSnap);
           logErrorEvent({
-            source: "系统学习(练习)", itemId: les.id, weekOrCat: `Week ${les.weekNum}`,
-            title: les.title, errorType: "AssertionFail", reason: res.gradeMsg, rawError: res.gradeMsg, code: ranCode
+            source: "系统学习(练习)", itemId: mKey, weekOrCat: `Week ${les.weekNum}`,
+            title: itemTitle, errorType: "AssertionFail", reason: res.gradeMsg, rawError: res.gradeMsg, code: ranCode
           });
         }
       } else if (!res.ok) {
-        if (isGrade) recordMistake(les, res.zhDiag || "代码运行报错", ranCode);
+        if (isGrade) recordMistake(les, res.zhDiag || "代码运行报错", ranCode, pIdxSnap);
         logErrorEvent({
-          source: isPrac ? "系统学习(练习)" : "系统学习(示例)", itemId: les.id, weekOrCat: `Week ${les.weekNum}`,
-          title: les.title, errorType: extractPyErrType(res.error), reason: res.zhDiag || "运行报错", rawError: tailLines(res.error, 4), code: ranCode
+          source: isPrac ? "系统学习(练习)" : "系统学习(示例)", itemId: mKey, weekOrCat: `Week ${les.weekNum}`,
+          title: itemTitle, errorType: extractPyErrType(res.error), reason: res.zhDiag || "运行报错", rawError: tailLines(res.error, 4), code: ranCode
         });
       }
       saveState();
@@ -403,8 +502,10 @@ function tailLines(text, n = 4) {
   return ls.slice(-n).join("\n");
 }
 
-function recordMistake(les, reason, code = "") {
-  const existing = state.mistakes.find(m => m.lessonId === les.id);
+function recordMistake(les, reason, code = "", pIdx = 0) {
+  const mKey = practiceMistakeKey(les.id, pIdx);
+  const mTitle = pIdx === 0 ? les.title : `${les.title}（练习 ${pIdx + 1}）`;
+  const existing = state.mistakes.find(m => m.lessonId === mKey);
   const nowStr = new Date().toISOString();
   if (existing) {
     existing.reason = reason;
@@ -413,9 +514,9 @@ function recordMistake(les, reason, code = "") {
     existing.failCount = (existing.failCount || 1) + 1;
   } else {
     state.mistakes.push({
-      lessonId: les.id,
+      lessonId: mKey,
       weekNum: les.weekNum,
-      title: les.title,
+      title: mTitle,
       reason,
       code,
       time: nowStr,
@@ -943,7 +1044,7 @@ function renderMistakes() {
         <tbody>
           ${errHist.map((ev, idx) => `
             <tr>
-              <td style="font-family:var(--font-code); font-size:11.5px; white-space:nowrap;">${escapeHtml(ev.time.replace("T"," ").slice(5,16))}</td>
+              <td style="font-family:var(--font-code); font-size:11.5px; white-space:nowrap;">${escapeHtml(formatLocalTime(ev.time))}</td>
               <td>${escapeHtml(ev.source)}</td>
               <td><b>${escapeHtml(ev.itemId)}</b> · ${escapeHtml(ev.title)}</td>
               <td style="color:#CC0000; font-family:var(--font-code); font-weight:800;">${escapeHtml(ev.errorType)}</td>
@@ -971,7 +1072,11 @@ function buildAiReviewPayload() {
   const ckDone = EXAM_CHECKLIST.filter(c => state.checklist && state.checklist[c.id]).length;
 
   const weekSummary = COURSE_WEEKS.map(w => {
-    const done = w.lessons.filter(l => state.passedLessons[l.id]).map(l => l.title);
+    const pt = state.passTimes || {};
+    const done = w.lessons.filter(l => state.passedLessons[l.id]).map(l => {
+      const t = pt[l.id] || pt[`${l.id}:0`];
+      return t ? `${l.title} (${formatLocalTime(t)})` : l.title;
+    });
     const todo = w.lessons.filter(l => !state.passedLessons[l.id]).map(l => l.title);
     return { week: `Week ${w.num}`, title: w.title, passed: done.length, total: w.lessons.length, doneLessons: done, remainingLessons: todo };
   });
@@ -1012,7 +1117,7 @@ function buildAiReviewMarkdown() {
   lines.push("> 2. 针对我的每条错题和报错代码给出通俗易懂的纠错讲解；");
   lines.push("> 3. 结合 2026 年 12 月 4 日 19:00 的期末机考（Q1 OOP 22% / Q2 NumPy 18% / Q3 NumPy读文件 20% / Q4 Pandas+画图 40%），帮我排一份接下来每天的具体复习计划。");
   lines.push("");
-  lines.push(`- **导出时间**：${data.exportedAt.replace("T", " ").slice(0, 19)}`);
+  lines.push(`- **导出时间**：${formatLocalTime(data.exportedAt, true)}`);
   lines.push(`- **系统学习（W1–W12）**：已通过 **${s.systematicLessonsPassed}** 节`);
   lines.push(`- **Some Exercises（37 题）**：已完成 **${s.someExercisesCompleted}** 题`);
   lines.push(`- **考前准备清单**：已完成 **${s.examChecklistCompleted}** 项`);
@@ -1022,6 +1127,9 @@ function buildAiReviewMarkdown() {
   data.weekByWeekProgress.forEach(w => {
     const status = w.passed === w.total ? "✅ 已全部通过" : (w.passed === 0 ? "⬜ 尚未开始" : "🟡 进行中");
     lines.push(`- **${w.title}** (${w.passed}/${w.total}) ${status}`);
+    if (w.doneLessons.some(x => x.includes("("))) {
+      lines.push(`  - 已完成：${w.doneLessons.join("、")}`);
+    }
     if (w.remainingLessons.length) {
       lines.push(`  - 未完成：${w.remainingLessons.join("、")}`);
     }
@@ -1032,7 +1140,8 @@ function buildAiReviewMarkdown() {
     lines.push("- 目前没有未解决的判题错题。");
   } else {
     data.pendingMistakes.forEach((m, i) => {
-      lines.push(`### ${i + 1}. [Week ${m.weekNum}] ${m.title}（失败 ${m.failCount || 1} 次）`);
+      const mTime = m.time ? ` ｜ 最近尝试：${formatLocalTime(m.time)}` : "";
+      lines.push(`### ${i + 1}. [Week ${m.weekNum}] ${m.title}（失败 ${m.failCount || 1} 次${mTime}）`);
       lines.push(`- **未通过原因**：${m.reason}`);
       if (m.code) {
         lines.push("- **当时提交的代码**：");
@@ -1051,7 +1160,7 @@ function buildAiReviewMarkdown() {
     lines.push("- **错误类型分布**：" + freqEntries.map(([k, v]) => `\`${k}\` (${v}次)`).join("，"));
     lines.push("");
     data.recentErrorHistory.slice(0, 20).forEach((ev, idx) => {
-      lines.push(`#### 报错 #${idx + 1} · [${ev.source}] ${ev.itemId} ${ev.title} — \`${ev.errorType}\` (${ev.time.replace("T"," ").slice(0,16)})`);
+      lines.push(`#### 报错 #${idx + 1} · [${ev.source}] ${ev.itemId} ${ev.title} — \`${ev.errorType}\` (${formatLocalTime(ev.time)})`);
       lines.push(`- **诊断**：${ev.reason}`);
       if (ev.rawError) lines.push(`- **报错输出**：\`${ev.rawError.replace(/\n/g, " | ")}\``);
       if (ev.code) {
@@ -1077,7 +1186,7 @@ function downloadTextFile(filename, content, mime) {
 }
 
 function exportMarkdownReport() {
-  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const stamp = localFileStamp();
   const md = buildAiReviewMarkdown();
   downloadTextFile(`IS5312_AI_Review_Report_${stamp}.md`, md, "text/markdown;charset=utf-8");
   document.getElementById("win-status-msg").textContent = `已导出 AI 复盘报告：IS5312_AI_Review_Report_${stamp}.md`;

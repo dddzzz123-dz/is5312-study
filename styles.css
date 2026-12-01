@@ -1962,3 +1962,47 @@ body.dark-mode .tray-balloon .tb-x { background: #474126; border-color: #7A6E3C;
   display: flex;
   gap: 5px;
 }
+
+/* ===== MULTI-EXERCISE TAB BAR INSIDE SYSTEMATIC LEARNING ===== */
+.prac-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.prac-tab {
+  font-size: calc(12.5px * var(--fs, 1)) !important;
+  padding: 3px 10px !important;
+}
+.prac-tab.passed {
+  color: #006600;
+  font-weight: 700;
+}
+.prac-tab.active-depress {
+  background: var(--win-yellow);
+  border-top: 2px solid #808000;
+  border-left: 2px solid #808000;
+  border-right: 1px solid #C8BC7A;
+  border-bottom: 1px solid #C8BC7A;
+  font-weight: 800;
+}
+.prac-done-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: calc(11.5px * var(--fs, 1));
+  background: #DFF3E4;
+  color: #0B6B2E;
+  border: 1px solid #6BBF82;
+}
+body.dark-mode .prac-tab.passed { color: #7EE3A8; }
+body.dark-mode .prac-tab.active-depress {
+  background: #332E1C;
+  color: #FFE394;
+  border-color: #8E7F43;
+}
+body.dark-mode .prac-done-badge {
+  background: #1B3B28;
+  color: #7EE3A8;
+  border-color: #3E8E5A;
+}

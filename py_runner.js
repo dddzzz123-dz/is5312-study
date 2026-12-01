@@ -70,6 +70,7 @@ builtins.input = _browser_input
     if (/\b(numpy|np)\b/.test(code) && !loadedPkgs.has("numpy")) needed.push("numpy");
     if (/\b(pandas|pd)\b/.test(code) && !loadedPkgs.has("pandas")) needed.push("pandas");
     if (/\b(matplotlib|plt)\b/.test(code) && !loadedPkgs.has("matplotlib")) needed.push("matplotlib");
+    if (/\bsklearn\b/.test(code) && !loadedPkgs.has("scikit-learn")) needed.push("scikit-learn");
     if (!needed.length) return;
 
     onStatus && onStatus(`📦 首次载入扩展库：${needed.join(", ")}（只需加载一次）...`);
