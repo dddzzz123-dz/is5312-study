@@ -16,6 +16,7 @@ function defaultState() {
     sampDrafts: {},
     mistakes: [],
     errorHistory: [],
+    notes: [],
     runStats: { totalRuns: 0, totalErrors: 0, lastActive: "" },
     checklist: {},
     lastLessonId: "w1-1",
@@ -163,6 +164,7 @@ function setGlobalKernel(mode, text) {
 
 function updateTrayAndBadges() {
   document.getElementById("mistake-badge").textContent = state.mistakes.length;
+  if (typeof updateNotesBadge === "function") updateNotesBadge();
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
@@ -1094,6 +1096,7 @@ function buildAiReviewPayload() {
       someExercisesCompleted: `${exDoneNums.length}/${SOME_EXERCISES.length}`,
       examChecklistCompleted: `${ckDone}/${EXAM_CHECKLIST.length}`,
       pendingMistakesCount: (state.mistakes || []).length,
+      studyNotesCount: (state.notes || []).length,
       totalCodeRuns: (state.runStats && state.runStats.totalRuns) || 0,
       totalLoggedErrors: (state.errorHistory || []).length,
       errorTypeFrequency: errCounts
@@ -1101,6 +1104,7 @@ function buildAiReviewPayload() {
     weekByWeekProgress: weekSummary,
     completedSomeExercises: exDoneNums,
     pendingMistakes: state.mistakes || [],
+    studyNotes: state.notes || [],
     recentErrorHistory: (state.errorHistory || []).slice(0, 40),
     rawStateForBackup: state
   };
@@ -1112,16 +1116,16 @@ function buildAiReviewMarkdown() {
   const lines = [];
   lines.push("# IS5312 学习进度与错题复盘报告（供 AI Agent 分析与规划）");
   lines.push("");
-  lines.push("> **给 AI 教练的指令**：请根据下面我的真实学习进度、各周完成情况、待重做错题以及 Python 运行报错记录，帮我：");
+  lines.push("> **给 AI 教练的指令**：请根据下面我的真实学习进度、各周完成情况、待重做错题、Python 运行报错记录以及我随手记下的笔记与生词摘录，帮我：");
   lines.push("> 1. 总结我目前最薄弱的 3 个知识点和高频犯错习惯；");
-  lines.push("> 2. 针对我的每条错题和报错代码给出通俗易懂的纠错讲解；");
+  lines.push("> 2. 针对我的错题、报错代码和笔记里的英文生词/疑问给出清晰解释与巩固例题；");
   lines.push("> 3. 结合 2026 年 12 月 4 日 19:00 的期末机考（Q1 OOP 22% / Q2 NumPy 18% / Q3 NumPy读文件 20% / Q4 Pandas+画图 40%），帮我排一份接下来每天的具体复习计划。");
   lines.push("");
   lines.push(`- **导出时间**：${formatLocalTime(data.exportedAt, true)}`);
   lines.push(`- **系统学习（W1–W12）**：已通过 **${s.systematicLessonsPassed}** 节`);
   lines.push(`- **Some Exercises（37 题）**：已完成 **${s.someExercisesCompleted}** 题`);
   lines.push(`- **考前准备清单**：已完成 **${s.examChecklistCompleted}** 项`);
-  lines.push(`- **累计运行代码**：${s.totalCodeRuns} 次 ｜ **累计记录报错**：${s.totalLoggedErrors} 次 ｜ **当前待重做错题**：${s.pendingMistakesCount} 道`);
+  lines.push(`- **累计运行代码**：${s.totalCodeRuns} 次 ｜ **累计记录报错**：${s.totalLoggedErrors} 次 ｜ **当前待重做错题**：${s.pendingMistakesCount} 道 ｜ **随手笔记**：${s.studyNotesCount || 0} 条`);
   lines.push("");
   lines.push("## 一、各周掌握进度（Week 01 – Week 12）");
   data.weekByWeekProgress.forEach(w => {
@@ -1170,6 +1174,18 @@ function buildAiReviewMarkdown() {
       }
     });
   }
+  lines.push("");
+  lines.push(`## 四、我的随手笔记与生词摘录（共 ${(data.studyNotes || []).length} 条）`);
+  if (!data.studyNotes || !data.studyNotes.length) {
+    lines.push("- 暂无随手笔记（选中网页文字后右键即可添加到笔记本，支持语音输入）。");
+  } else {
+    data.studyNotes.forEach((n, idx) => {
+      const src = n.source ? ` · ${n.source}` : "";
+      lines.push(`- **#${idx + 1} [${n.tag || "随手记"}]** (${formatLocalTime(n.time)}${src})`);
+      if (n.quote) lines.push(`  - 摘录：\`${n.quote.replace(/\s+/g, " ").trim()}\``);
+      if (n.content) lines.push(`  - 备注：${n.content.replace(/\n+/g, " / ").trim()}`);
+    });
+  }
   return lines.join("\n");
 }
 
@@ -1193,7 +1209,7 @@ function exportMarkdownReport() {
 }
 
 function exportJsonBackup() {
-  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const stamp = localFileStamp();
   const payload = buildAiReviewPayload();
   const fname = `IS5312_Progress_Backup_${stamp}.json`;
   downloadTextFile(fname, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
@@ -1248,12 +1264,14 @@ function importJsonBackup(file) {
       renderSampleView();
       renderMistakes();
       renderChecklist();
+      if (typeof renderNotesList === "function") renderNotesList();
 
       const lesCnt = Object.keys(state.passedLessons || {}).filter(k => state.passedLessons[k]).length;
       const exCnt = Object.keys(state.exDone || {}).filter(k => state.exDone[k]).length;
       const draftCnt = Object.keys(state.lessonDrafts || {}).length + Object.keys(state.exDrafts || {}).length + Object.keys(state.sampDrafts || {}).length;
       const mCnt = (state.mistakes || []).length;
-      const summary = `系统学习 ${lesCnt}/${flatLessons().length} 节 · Some Exercises ${exCnt}/${SOME_EXERCISES.length} 题 · 代码草稿 ${draftCnt} 份 · 错题 ${mCnt} 条`;
+      const nCnt = (state.notes || []).length;
+      const summary = `系统学习 ${lesCnt}/${flatLessons().length} 节 · Some Exercises ${exCnt}/${SOME_EXERCISES.length} 题 · 代码草稿 ${draftCnt} 份 · 错题 ${mCnt} 条 · 笔记 ${nCnt} 条`;
       document.getElementById("win-status-msg").textContent = `✓ 已恢复进度（${summary}）`;
       alert(`进度恢复成功！\n\n已加载：${summary}\n字号与分栏比例也已同步还原。`);
     } catch (err) {

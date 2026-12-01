@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IS5312_Study_OS.exe — Windows 2000</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=20261201b" />
+  <link rel="stylesheet" href="styles.css?v=20261201g" />
 </head>
 <body>
   <!-- CLASSIC Y2K TEAL DESKTOP -->
@@ -33,6 +33,8 @@
           <button class="mb-item" id="reset-split-btn" title="将左右和上下分栏恢复默认比例">⊞ 恢复默认分栏</button>
           <span class="mb-sep"></span>
           <button class="mb-item" id="focus-mode-btn" title="进入全屏专注模式，隐藏外框与标题栏，保留底部模块栏 (Esc 退出)">⛶ 全屏专注</button>
+          <span class="mb-sep"></span>
+          <button class="mb-item" id="open-notepad-btn" onclick="toggleNotepad()" title="打开随手笔记本（选中任意文字后右键可直接加入，支持语音输入）">📓 笔记本 (<span id="notes-count-badge">0</span>)</button>
           <span class="mb-sep"></span>
           <button class="mb-item" id="open-guide-btn" title="查看网站区域说明与快速上手指引">? 使用指引</button>
         </div>
@@ -290,6 +292,7 @@
       <button class="sm-btn" onclick="switchView('prep'); closeStartMenu();">⚙️ 考前准备 &amp; Jupyter 上手</button>
       <button class="sm-btn" onclick="switchView('resources'); closeStartMenu();">📂 备考资料下载 (PPT/PDF/样题)</button>
       <button class="sm-btn" onclick="switchView('vocab'); closeStartMenu();">🗂️ 高频词汇 (Cardfile)</button>
+      <button class="sm-btn" onclick="closeStartMenu(); openNotepad();">📓 随手笔记本 (Notepad.exe)</button>
       <div class="sm-sep"></div>
       <button class="sm-btn" onclick="closeStartMenu(); exportJsonBackup();">💾 导出进度备份 (.json)</button>
       <button class="sm-btn" onclick="closeStartMenu(); triggerImportJson();">📂 加载进度文件 (.json)</button>
@@ -353,6 +356,69 @@
     </div>
   </div>
 
+  <!-- CLASSIC WINDOWS 2000 RIGHT-CLICK CONTEXT MENU (ON SELECTED TEXT) -->
+  <div class="win-ctx-menu" id="note-ctx-menu" role="menu">
+    <div class="ctx-preview" id="ctx-sel-preview"></div>
+    <button class="ctx-item" id="ctx-quick-add">📓 添加到笔记本（快速摘录）</button>
+    <button class="ctx-item" id="ctx-add-with-note">🎤 摘录并语音/文字补充备注...</button>
+    <div class="sm-sep"></div>
+    <button class="ctx-item" id="ctx-copy-sel">📋 复制选中文字</button>
+  </div>
+
+  <!-- FLOATING CLASSIC WINDOWS 2000 NOTEPAD.EXE (STUDY NOTEBOOK + VOICE INPUT) -->
+  <aside class="win-notepad" id="notepad-win" aria-hidden="true" role="dialog" aria-label="随手笔记本">
+    <div class="win-titlebar np-titlebar" id="np-titlebar" title="按住标题栏可拖动窗口">
+      <div class="tb-left">
+        <span class="tb-icon">📓</span>
+        <span class="tb-title">Notepad.exe — 随手笔记本 <span id="np-total-badge" class="np-cnt-pill">共 0 条</span></span>
+      </div>
+      <div class="tb-controls">
+        <button class="win-ctrl-btn" onclick="closeNotepad()" title="关闭笔记本 (Esc)">×</button>
+      </div>
+    </div>
+
+    <div class="np-composer">
+      <div class="np-meta-row">
+        <span id="np-src-label" class="np-src-hint">来源：系统学习</span>
+        <label class="np-tag-wrap">分类:
+          <select id="np-tag-select" class="win-select sm">
+            <option value="单词生词">单词生词</option>
+            <option value="语法要点">语法要点</option>
+            <option value="易错提醒">易错提醒</option>
+            <option value="随手记" selected>随手记</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="np-quote-box" id="np-quote-box" style="display:none;">
+        <span class="np-quote-lbl">摘录:</span>
+        <span id="np-quote-text" class="np-quote-txt"></span>
+        <button class="np-quote-x" onclick="clearPendingQuote()" title="移除摘录">×</button>
+      </div>
+
+      <textarea id="np-input" class="np-textarea" rows="3" placeholder="记下不认识的英文词（如 even numbers = 偶数）、语法心得，或点下方「语音输入」直接口述…（Ctrl+Enter 保存）"></textarea>
+
+      <div class="np-voice-row">
+        <button class="w98-btn sm np-voice-btn" id="np-voice-btn" onclick="toggleVoiceDictation()" title="使用浏览器 Web Speech API 语音转文字">🎤 语音输入</button>
+        <select id="np-voice-lang" class="win-select sm" title="语音识别语言">
+          <option value="zh-CN">中文 (zh-CN)</option>
+          <option value="en-US">English (en-US)</option>
+        </select>
+        <button class="w98-btn sm primary" id="np-save-btn" onclick="saveNoteFromComposer()" style="margin-left:auto;">💾 保存笔记</button>
+      </div>
+      <div id="np-voice-status" class="np-voice-status" style="display:none;"></div>
+    </div>
+
+    <div class="np-list-tools">
+      <input type="text" id="np-search" class="win-input sm" placeholder="🔍 搜索笔记本内容、生词或来源..." />
+      <button class="w98-btn sm" onclick="copyAllNotesText()" title="复制全部笔记">📋 复制</button>
+    </div>
+    <div class="np-filter-bar" id="np-filter-bar"></div>
+    <div class="np-list" id="np-list"></div>
+  </aside>
+
+  <div class="np-toast" id="np-toast" role="status" aria-live="polite"></div>
+
   <script src="lessons_w1_w6.js?v=20261201f"></script>
   <script src="lessons_w7_w13.js?v=20261201f"></script>
   <script src="exercise_datasets.js?v=20261130d"></script>
@@ -362,6 +428,7 @@
   <script src="vocab_and_prep.js?v=20261130d"></script>
   <script src="py_runner.js?v=20261201b"></script>
   <script src="jupyter_ui.js?v=20261130d"></script>
-  <script src="app.js?v=20261201e"></script>
+  <script src="app.js?v=20261201g"></script>
+  <script src="notes_pad.js?v=20261201g"></script>
 </body>
 </html>
