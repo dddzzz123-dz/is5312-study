@@ -2,22 +2,22 @@
 const STUDY_RESOURCES = [
   {
     "cat": "考场打印参考手册",
-    "title": "IS5312 期末机考开卷参考手册（彩色 A4 打印版·22页）",
-    "desc": "单栏大字号排版，按「四大核心模块与样题 → 基础语法场景 → 排错与高频英文词表」编排",
+    "title": "IS5312 期末机考开卷参考手册（彩色 A4 打印版·24页）",
+    "desc": "单栏大字号排版，含新增「全课程导入库与高频函数速查总表（附案例页码）」、四大核心模块与样题、基础语法与英文词表（双面打印 12 张 A4）",
     "file": "IS5312_Final_Exam_EasyRead_A4.pdf",
     "href": "resources/hardcopy/IS5312_Final_Exam_EasyRead_A4.pdf",
     "ext": "PDF",
-    "size": "1.35 MB",
+    "size": "1.44 MB",
     "hot": true
   },
   {
     "cat": "考场打印参考手册",
-    "title": "IS5312 期末机考开卷参考手册（黑白激光打印版·22页）",
-    "desc": "高对比度黑白打印专版，适合图书馆或打印店黑白双面打印（11 张 A4）",
+    "title": "IS5312 期末机考开卷参考手册（黑白激光打印版·24页）",
+    "desc": "高对比度黑白打印专版，含新增全课程导入库与函数速查总表，适合图书馆或打印店黑白双面打印（12 张 A4）",
     "file": "IS5312_Final_Exam_EasyRead_A4_BW.pdf",
     "href": "resources/hardcopy/IS5312_Final_Exam_EasyRead_A4_BW.pdf",
     "ext": "PDF",
-    "size": "1.56 MB",
+    "size": "1.73 MB",
     "hot": true
   },
   {

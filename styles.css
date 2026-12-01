@@ -1224,7 +1224,7 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
 .jp-cell-ta {
   display: block;
   width: 100%;
-  min-height: 82px;
+  min-height: 76px;
   border: none;
   outline: none;
   background: transparent;
@@ -1232,22 +1232,51 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
   font-family: var(--font-code);
   font-size: 13.5px;
   line-height: 1.5;
-  padding: 7px 10px;
+  padding: 7px 78px 7px 10px;
   resize: vertical;
   tab-size: 4;
 }
-.jp-cell-del {
+.jp-cell-actions {
   position: absolute;
-  top: 3px;
-  right: 4px;
+  top: 4px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+}
+.jp-cell-run {
+  background: #E8F5E9;
+  border: 1px solid #81C784;
+  color: #1B5E20;
+  font-family: var(--font-doc);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.jp-cell-run:hover { background: #2E7D32; color: #FFFFFF; border-color: #1B5E20; }
+.jp-cell-run:disabled { opacity: 0.45; cursor: not-allowed; }
+.jp-cell-del {
   background: #EFEFEF;
   border: 1px solid #CCC;
   color: #666;
   font-size: 11px;
-  padding: 0 5px;
+  padding: 1px 5px;
   cursor: pointer;
 }
 .jp-cell-del:hover { background: #FFDDDD; color: #AA0000; border-color: #CC0000; }
+@keyframes docSecFlash {
+  0% { background: #FFE87C; color: #000080; }
+  100% { background: transparent; }
+}
+.doc-sec-flash {
+  animation: docSecFlash 0.9s ease-out;
+}
+body.dark-mode .jp-cell-run { background: #1B4D32; border-color: #3D8B5F; color: #D4F7E2; }
+body.dark-mode .jp-cell-run:hover { background: #2E7D32; color: #FFFFFF; }
+body.dark-mode .jp-cell-del { background: #2C313A; border-color: #4A5260; color: #C5CDD8; }
+body.dark-mode .jp-cell-del:hover { background: #6E2228; color: #FFD6D6; border-color: #C94A54; }
 
 .jp-out-body {
   font-family: var(--font-code);

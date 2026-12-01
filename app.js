@@ -33,7 +33,18 @@ let state = loadState();
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+    const loaded = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+    // Flush stale cached example drafts once so newly commented & chunked multi-cell examples appear immediately (preserves all practice drafts & progress!)
+    if ((loaded.exampleSchemaVer || 0) < 2) {
+      if (loaded.lessonDrafts) {
+        Object.keys(loaded.lessonDrafts).forEach(k => {
+          if (k.endsWith(":example")) delete loaded.lessonDrafts[k];
+        });
+      }
+      loaded.exampleSchemaVer = 2;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
+    }
+    return loaded;
   } catch (e) {
     return defaultState();
   }
@@ -233,6 +244,49 @@ function selectLesson(id, mode = "example", pIdx = 0) {
   renderLearnView();
 }
 
+function splitExampleIntoCells(code) {
+  const src = String(code || "").trim();
+  if (!src) return [""];
+  const lines = src.split("\n");
+  const isBlockHeader = (ln) => /^#\s*(?:---|===)\s*块\s*\d+/.test(ln.trim());
+  const isNumHeader = (ln) => /^#\s*\d+\)\s+/.test(ln.trim());
+  let headerCheck = null;
+  if (lines.filter(isBlockHeader).length >= 2) headerCheck = isBlockHeader;
+  else if (lines.filter(isNumHeader).length >= 2) headerCheck = isNumHeader;
+  if (!headerCheck) return [src];
+
+  const blocks = [];
+  let preamble = [];
+  let current = null;
+  for (const ln of lines) {
+    if (headerCheck(ln)) {
+      if (current) blocks.push(current.join("\n").trim());
+      current = preamble.length ? preamble.concat([ln]) : [ln];
+      preamble = [];
+    } else if (current) {
+      current.push(ln);
+    } else {
+      preamble.push(ln);
+    }
+  }
+  if (current) blocks.push(current.join("\n").trim());
+  const cleaned = blocks.filter(Boolean);
+  return cleaned.length >= 2 ? cleaned : [src];
+}
+
+function scrollLearnDocTo(sectionId) {
+  const doc = document.getElementById("learn-doc");
+  const target = document.getElementById(sectionId);
+  if (!doc || !target) return;
+  const docRect = doc.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const topOffset = doc.scrollTop + (targetRect.top - docRect.top) - 8;
+  doc.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
+  target.classList.remove("doc-sec-flash");
+  void target.offsetWidth;
+  target.classList.add("doc-sec-flash");
+}
+
 function selectPracticeIdx(idx, focusEditor = false) {
   const les = getLesson(activeLessonId);
   const list = getLessonPractices(les);
@@ -240,11 +294,16 @@ function selectPracticeIdx(idx, focusEditor = false) {
   shellMode = "practice";
   renderLearnDoc(true);
   syncLearnShell(focusEditor);
+  scrollLearnDocTo("learn-practice-sec");
 }
 
-function setShellMode(mode, focusEditor = false) {
+function setShellMode(mode, focusEditor = false, autoScroll = true) {
   shellMode = mode;
   syncLearnShell(focusEditor);
+  if (autoScroll) {
+    if (mode === "practice") scrollLearnDocTo("learn-practice-sec");
+    else if (mode === "example") scrollLearnDocTo("learn-example-sec");
+  }
 }
 
 function renderLearnView() {
@@ -344,9 +403,9 @@ function renderLearnDoc(preserveScroll = false) {
 
     ${les.demo ? `<div class="win-demo-box"><div style="font-size:12px; font-weight:900; color:var(--win-navy); margin-bottom:5px;">🎬 交互演示</div><div id="lesson-demo-mount"></div></div>` : ""}
 
-    <div class="doc-sec-h">
-      <span>二、完整示例代码与逐行解析</span>
-      <button class="w98-btn sm" onclick="loadExampleAndRun()">▶ 在下方 Jupyter 运行</button>
+    <div class="doc-sec-h" id="learn-example-sec">
+      <span>二、完整示例代码与逐行解析${splitExampleIntoCells(les.example).length > 1 ? `（下方已拆为 ${splitExampleIntoCells(les.example).length} 个可单独运行的 Jupyter 块）` : ""}</span>
+      <button class="w98-btn sm" onclick="loadExampleAndRun()">${splitExampleIntoCells(les.example).length > 1 ? "▶ 在下方分块顺序运行全部" : "▶ 在下方 Jupyter 运行"}</button>
     </div>
     <div class="code-paper">${escapeHtml(les.example)}</div>
     <table class="walk-table">
@@ -355,7 +414,7 @@ function renderLearnDoc(preserveScroll = false) {
       </tbody>
     </table>
 
-    <div class="doc-sec-h">
+    <div class="doc-sec-h" id="learn-practice-sec">
       <span>三、本节编程练习（中英双语 · 共 ${practices.length} 题）</span>
       <span style="font-size:12px; font-weight:700;">已通过 ${passedCount}/${practices.length}</span>
     </div>
@@ -386,8 +445,13 @@ function renderLearnDoc(preserveScroll = false) {
 }
 
 function loadExampleAndRun() {
-  setShellMode("example");
-  if (learnNB) learnNB.runCell(0);
+  setShellMode("example", false, false);
+  if (!learnNB) return;
+  if (learnNB.cells && learnNB.cells.length > 1) {
+    learnNB.restartAndRunAll();
+  } else {
+    learnNB.runCell(0);
+  }
 }
 
 function toggleLessonSol() {
@@ -433,13 +497,16 @@ function syncLearnShell(focusEditor = false) {
   const code = saved !== undefined ? saved : fallback;
   const fnameSuffix = isPrac ? (pIdxSnap === 0 ? "practice" : `practice_${pIdxSnap + 1}`) : "example";
 
+  const exampleCells = !isPrac ? splitExampleIntoCells(code) : null;
+
   learnNB.load({
     filename: `Week_${les.weekNum}_${les.id}_${fnameSuffix}.ipynb`,
     nsKey: `learn_${les.id}_${shellMode}_${pIdxSnap}`,
     mode: shellMode,
     code,
+    cells: exampleCells,
     testCode: isPrac ? curPrac.testCode : "",
-    onModeSwitch: (m) => setShellMode(m, true),
+    onModeSwitch: (m) => setShellMode(m, true, true),
     onReset: () => {
       delete state.lessonDrafts[key];
       saveState();

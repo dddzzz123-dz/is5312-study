@@ -93,8 +93,12 @@ class ClassicJupyterNotebook {
       document.getElementById(`${this.hostId}-grade`).style.display = isPrac ? "inline-block" : "none";
     }
 
-    const code = cfg.code !== undefined ? cfg.code : "";
-    this.cells = [{ code, count: null, outHtml: "" }];
+    if (Array.isArray(cfg.cells) && cfg.cells.length > 0) {
+      this.cells = cfg.cells.map(c => ({ code: c, count: null, outHtml: "" }));
+    } else {
+      const code = cfg.code !== undefined ? cfg.code : "";
+      this.cells = [{ code, count: null, outHtml: "" }];
+    }
     this.renderCells();
     if (PyRunner.isReady()) this.setKernelVisual("ready");
   }
@@ -144,7 +148,10 @@ class ClassicJupyterNotebook {
           <div class="jp-input-row">
             <div class="jp-gutter in" id="${this.hostId}-in-${idx}">${inLabel}</div>
             <div class="jp-editor-wrap">
-              ${this.cells.length > 1 ? `<button class="jp-cell-del" data-del="${idx}" title="删除此格">✕</button>` : ""}
+              <div class="jp-cell-actions">
+                <button class="jp-cell-run" data-run="${idx}" title="只运行这一格 (Shift+Enter)" ${this.busy ? "disabled" : ""}>▶ 运行</button>
+                ${this.cells.length > 1 ? `<button class="jp-cell-del" data-del="${idx}" title="删除此格">✕</button>` : ""}
+              </div>
               <textarea class="jp-cell-ta" id="${this.hostId}-ta-${idx}" spellcheck="false" autocomplete="off">${escapeHtml(cell.code)}</textarea>
             </div>
           </div>
@@ -154,7 +161,11 @@ class ClassicJupyterNotebook {
               <div class="jp-out-body">${cell.outHtml}</div>
             </div>` : ""}
         </div>`;
-    }).join("") + `<div class="jp-hint-bar">快捷键：<b>Shift + Enter</b> 运行当前格 · <b>Tab</b> 缩进 4 格 · 点 <b>＋ 加一格</b> 可体验多格顺序执行与 <b>Restart &amp; Run All</b></div>`;
+    }).join("") + `<div class="jp-hint-bar">${
+      this.cells.length > 1
+        ? `已拆分为 <b>${this.cells.length}</b> 个代码块：点每格右上角 <b>▶ 运行</b> 逐块查看输出，或点 <b>⟳ Restart &amp; Run All</b> 顺序运行全部 · 快捷键 <b>Shift + Enter</b>`
+        : `快捷键：<b>Shift + Enter</b> 运行当前格 · <b>Tab</b> 缩进 4 格 · 点 <b>＋ 加一格</b> 可体验多格顺序执行与 <b>Restart &amp; Run All</b>`
+    }</div>`;
 
     this.cells.forEach((cell, idx) => {
       const row = sheet.querySelector(`.jp-cell-row[data-cidx="${idx}"]`);
@@ -198,6 +209,8 @@ class ClassicJupyterNotebook {
           this.runCell(idx, true);
         }
       });
+      const runBtn = row.querySelector(`[data-run="${idx}"]`);
+      if (runBtn) runBtn.addEventListener("click", (e) => { e.stopPropagation(); this.selectedIdx = idx; this.runCell(idx, false); });
       const delBtn = row.querySelector(`[data-del="${idx}"]`);
       if (delBtn) delBtn.addEventListener("click", (e) => { e.stopPropagation(); this.deleteCell(idx); });
     });
@@ -240,11 +253,15 @@ class ClassicJupyterNotebook {
       const b = document.getElementById(`${this.hostId}-${k}`);
       if (b) b.disabled = flag;
     });
+    const sheet = document.getElementById(`${this.hostId}-sheet`);
+    if (sheet) {
+      sheet.querySelectorAll(".jp-cell-run").forEach(b => { b.disabled = flag; });
+    }
   }
 
   async runCell(idx = this.selectedIdx, advance = false) {
     if (this.busy || !this.cells[idx]) return;
-    this.saveDraft();
+    if (this.docConfig.mode !== "example") this.saveDraft();
     this.setBusy(true);
     this.cells[idx].count = "*";
     this.cells[idx].outHtml = `<div style="color:#666; font-family:var(--font-doc); font-size:12px;">⏳ 正在运行...</div>`;
@@ -258,6 +275,9 @@ class ClassicJupyterNotebook {
         setGlobalKernel(mode, msg);
       }, "", this.nsKey);
 
+      if (!res.ok && /NameError/.test(res.error || "") && idx > 0 && this.cells.slice(0, idx).some(c => c.count === null)) {
+        res.zhDiag = "这一格用到了前面格子的变量或 import，请先点上面格子的「▶ 运行」，或点工具栏「⟳ Restart & Run All」按顺序跑完。";
+      }
       this.execCounter++;
       this.cells[idx].count = this.execCounter;
       this.cells[idx].outHtml = this.formatOutputHtml(res);
@@ -282,7 +302,7 @@ class ClassicJupyterNotebook {
 
   async restartAndRunAll() {
     if (this.busy) return;
-    this.saveDraft();
+    if (this.docConfig.mode !== "example") this.saveDraft();
     this.setBusy(true);
     this.execCounter = 0;
     this.cells.forEach(c => { c.count = null; c.outHtml = ""; });

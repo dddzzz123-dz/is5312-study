@@ -10,44 +10,48 @@ const WEEKS_PART2 = [
         "title": "map / filter / zip / reduce",
         "concept": [
           {
-            "h": "它们作用于谁？哪个需要 import？",
-            "p": "map、filter、zip 是 Python 内置函数，无需 import 直接用；只有 reduce 放在标准库 functools 里，用前必须写 from functools import reduce。它们都作用于列表/元组等序列，相当于省掉手写 for 循环的快捷工具。"
+            "h": "先看懂 lambda：就是单行 def，由外层函数自动喂入元素",
+            "p": "lambda 参数: 返回值 等价于只有一行 return 的普通 def 函数（冒号左=形参，冒号右=自动 return 的结果）。写 map(lambda x: x * 2, nums) 时，不需要提前定义 x——map / filter / reduce 会在内部按顺序把序列元素自动喂给 x、kv 或 (acc, x)（传入普通 def 函数完全等价）。"
           },
           {
-            "h": "四个工具各自干什么（输入 → 动作 → 结果）",
-            "p": "① map(加工规则, 列表)：把列表每个元素套入规则加工（如全部乘 2）；② filter(判断规则, 列表)：只留下判断为 True 的元素；③ zip(列表1, 列表2)：把两个列表按位置一对一拉链配对（按短的截断）；④ reduce(两两合并规则, 列表)：从左到右滚雪球合并成 1 个值（如连乘）。"
+            "h": "是否需要 import？四个工具作用于谁、干什么、返回什么？",
+            "p": "map、filter、zip 均为内置函数（无需 import）；只有 reduce 必须先写 from functools import reduce。四者都作用于列表、元组、字典 .items() 等可迭代对象，且不修改原序列：① map(规则, 序列)：对每个元素加工，返回迭代器；② filter(判断规则, 序列)：仅保留规则返回 True 的元素，返回迭代器；③ zip(表1, 表2)：按位置一对一配对成元组（按较短序列截断），返回迭代器；④ reduce(两两合并规则, 序列, 初始值)：每次喂入 (累计值 acc, 当前元素 x)，从左到右汇总并返回单个最终值。"
           },
           {
-            "h": "为什么外面要套 list(...) 或 dict(...)？",
-            "p": "map / filter / zip 直接打印只是一层“未拆封包裹”（如 <map object>），套上 list(...) 才展开成列表；zip 配对结果套 dict(zip(键列表, 值列表)) 可直接变字典。"
+            "h": "为什么外面常套 list(...) 或 dict(...)？",
+            "p": "map / filter / zip 返回的是惰性迭代器（直接 print 只会看到 <map object>），外面套 list(...) 才展开为新列表；zip 配对结果或 filter 筛选后的 d.items() 套 dict(...) 即可生成新字典。"
           }
         ],
-        "syntax": "from functools import reduce\n\nlist(map(lambda x: x * 2, [1, 2, 3]))                 # [2, 4, 6]\nlist(map(lambda a, b: (a + b) / 2, [70, 90], [80, 96])) # [75.0, 93.0]\nlist(filter(lambda x: x % 2 == 0, [1, 2, 3, 4]))      # [2, 4]\ndict(zip([\"a\", \"b\"], [10, 20]))                       # {\"a\": 10, \"b\": 20}\nreduce(lambda acc, x: acc + x, [10, 20, 30], 0)       # 60（含初始值 0）\ndict(filter(lambda kv: kv[1] >= 80, {\"A\": 75, \"B\": 90}.items()))",
-        "example": "from functools import reduce\n\n# 1) map、filter 与 reduce 基础用法\nnums = [1, 2, 3, 4, 5]\ndoubled = list(map(lambda x: x * 2, nums))\nevens = list(filter(lambda x: x % 2 == 0, nums))\nprod = reduce(lambda a, b: a * b, nums)\nsum_with_init = reduce(lambda acc, x: acc + x, nums, 100)\nprint(\"map:\", doubled, \"| filter:\", evens)\nprint(\"reduce 乘积:\", prod, \"| 带初始值 100 求和:\", sum_with_init)\n\n# 2) zip 配对成字典（不等长自动按短序列截断）\nkeys = [1, 3, 5]\nvals = [11, 22, 33, 44]\npaired = dict(zip(keys, vals))\nprint(\"zip 转字典:\", paired)\n\n# 3) 双序列 map + 字典按值 filter 流水线\nnames = [\"Amy\", \"Bob\", \"Cat\"]\nmid = [72, 88, 65]\nfinal = [84, 92, 75]\navgs = list(map(lambda m, f: (m + f) / 2, mid, final))\nscore_map = dict(zip(names, avgs))\nhigh = dict(filter(lambda kv: kv[1] >= 80, score_map.items()))\nprint(\"均分字典:\", score_map, \"| 高分筛选:\", high)",
+        "syntax": "from functools import reduce\n\n# lambda x: x * 2 等价于 def f(x): return x * 2（外层函数自动喂入 x）\nlist(map(lambda x: x * 2, [1, 2, 3]))                     # 对单列表加工 -> 返回新列表 [2, 4, 6]\nlist(map(lambda a, b: (a + b) / 2, [70, 90], [80, 96]))   # 双列表并行喂入 a, b -> [75.0, 93.0]\nlist(filter(lambda x: x % 2 == 0, [1, 2, 3, 4]))          # 只保留返回 True 的 x -> [2, 4]\ndict(zip([\"a\", \"b\"], [10, 20]))                           # 按位配对转新字典 -> {\"a\": 10, \"b\": 20}\nreduce(lambda acc, x: acc + x, [10, 20, 30], 0)           # 每次喂入 (累计acc, 当前x) -> 单个结果 60\ndict(filter(lambda kv: kv[1] >= 80, {\"A\": 75, \"B\": 90}.items()))  # items() 喂入 (键, 值) 给 kv",
+        "example": "# --- 块 1：map、filter 与 reduce 基础用法 ---\nfrom functools import reduce                              # reduce 不是内置函数，必须先导入\n\nnums = [1, 2, 3, 4, 5]                                    # 准备原始整数列表（后续操作均不改动它）\ndoubled = list(map(lambda x: x * 2, nums))                # map 逐个把 nums 元素喂给 x，乘 2 后用 list() 展开\nevens = list(filter(lambda x: x % 2 == 0, nums))          # filter 仅保留条件为 True 的偶数，转成新列表\nprod = reduce(lambda a, b: a * b, nums)                   # 无初始值：从左到右两两相乘 1*2*3*4*5 = 120\nsum_with_init = reduce(lambda acc, x: acc + x, nums, 100) # 初始值 acc=100，再依次加上每个元素得 115\nprint(\"map 乘2:\", doubled, \"| filter 偶数:\", evens)\nprint(\"reduce 乘积:\", prod, \"| 带初始值 100 求和:\", sum_with_init)\n\n# --- 块 2：zip 按位配对并转为字典 ---\nkeys = [1, 3, 5]                                          # 长度 3 的键列表\nvals = [11, 22, 33, 44]                                   # 长度 4 的值列表（多出 1 项）\npaired = dict(zip(keys, vals))                            # zip 一一配对（按较短的 keys 截断，44 被忽略），dict() 转字典\nprint(\"zip 转字典:\", paired)\n\n# --- 块 3：双序列 map + 字典按值 filter 流水线 ---\nnames = [\"Amy\", \"Bob\", \"Cat\"]                             # 学生姓名列表\nmid = [72, 88, 65]                                        # 期中成绩列表\nfinal = [84, 92, 75]                                      # 期末成绩列表\navgs = list(map(lambda m, f: (m + f) / 2, mid, final))    # 同时从 mid 和 final 取同位元素喂给 m, f 算均分\nscore_map = dict(zip(names, avgs))                        # 将姓名与均分配对，生成字典 {\"Amy\": 78.0, ...}\nhigh = dict(filter(lambda kv: kv[1] >= 80, score_map.items()))  # items() 每次喂入 (姓名, 均分) 给 kv，筛出 >=80 后转字典\nprint(\"均分字典:\", score_map, \"| 高分筛选:\", high)",
         "walkthrough": [
           {
+            "line": "from functools import reduce",
+            "note": "map / filter / zip 是内置函数，唯独 reduce 必须从 functools 模块显式导入。"
+          },
+          {
             "line": "doubled = list(map(lambda x: x * 2, nums))",
-            "note": "对每个元素乘 2，并用 list() 将 map 迭代器转为列表 [2, 4, 6, 8, 10]。"
+            "note": "map 把 nums 的每项自动喂给 x 计算 x * 2，外层 list() 把迭代器展开为新列表 [2, 4, 6, 8, 10]。"
           },
           {
             "line": "evens = list(filter(lambda x: x % 2 == 0, nums))",
-            "note": "保留满足偶数条件的元素，转为列表 [2, 4]。"
+            "note": "filter 保留判断为 True 的元素，转成新列表 [2, 4]，原列表 nums 保持不变。"
           },
           {
             "line": "reduce(lambda acc, x: acc + x, nums, 100)",
-            "note": "从初始值 100 开始依次累加列表元素，得到 115；不传初始值时默认以首元素起算。"
+            "note": "从初始值 acc=100 开始依次累加每个元素 x，返回单个结果 115；不传初始值时默认以首元素起算。"
           },
           {
-            "line": "dict(zip(keys, vals))",
-            "note": "将两个列表一一配对生成字典 {1: 11, 3: 22, 5: 33}；多余的 44 会被自动截断。"
+            "line": "paired = dict(zip(keys, vals))",
+            "note": "将两个列表按位置配对并转为字典 {1: 11, 3: 22, 5: 33}；较长列表末尾多余的 44 自动截断。"
           },
           {
             "line": "list(map(lambda m, f: (m + f) / 2, mid, final))",
-            "note": "向 map 同时传入两个等长列表，lambda 接收对应位置的一对参数计算均分。"
+            "note": "向 map 同时传入两个等长列表，lambda 接收对应位置的一对参数 (m, f) 计算均分。"
           },
           {
             "line": "dict(filter(lambda kv: kv[1] >= 80, score_map.items()))",
-            "note": "对字典的 (key, value) 项列表按 value 筛选，再用 dict() 还原为字典。"
+            "note": "score_map.items() 提供 (键, 值) 元组，filter 按值 kv[1] >= 80 筛选，再用 dict() 还原为新字典。"
           }
         ],
         "practice": {
@@ -75,36 +79,36 @@ const WEEKS_PART2 = [
         "title": "sorted(key=lambda) 自定义排序",
         "concept": [
           {
-            "h": "sorted() 作用于谁？key= 在干什么？",
-            "p": "sorted() 是内置函数（无需 import），作用于列表、元组或 d.items()，返回排好序的新列表（不改原数据）。当元素是元组 (\"A\", 29.9) 或字典时，用 key=lambda x: ... 指定比大小的依据——这里的 x 就代表列表里的每一条元素（如按 x[1] 价格或 x[\"qty\"] 排）。"
+            "h": "sorted() 是否需要 import？作用于谁、返回什么、key=lambda 谁喂参数？",
+            "p": "sorted() 是内置函数（无需 import），作用于列表、元组或字典 d.items()，不修改原数据，返回一个排好序的新列表（注意区别：list.sort() 是原地排序且返回 None）。key= 接收一个“提取排序依据的函数”：sorted() 会自动把序列里的每一项喂给 lambda 左边的参数（如元组 x、键值对 kv、订单字典 d），并按冒号右边返回的值比较大小。"
           },
           {
             "h": "降序与多级排序",
-            "p": "默认升序，加 reverse=True 变降序；若要“先按分数降序、同分再按姓名升序”，把多个依据放进元组：key=lambda x: (-x[1], x[0])。"
+            "p": "默认升序，传 reverse=True 变为降序；若要“先按分数降序、同分再按姓名升序”，把多个比较依据放进元组：key=lambda x: (-x[1], x[0])（数值取负即可反序，无需再设 reverse=True）。"
           },
           {
             "h": "max() / min() 同样支持 key=",
-            "p": "max(列表, key=lambda x: ...) 与 min(...) 可直接按指定字段找出最大/最小的那一整条记录，无需先整表排序。"
+            "p": "内置函数 max(序列, key=lambda x: ...) 与 min(...) 作用于对象/字典/元组列表，按指定字段比较后直接返回最大或最小的那一整条原始记录，无需先对整张列表排序。"
           }
         ],
-        "syntax": "students = [(\"Dan\", 88), (\"Amy\", 95), (\"Bob\", 88), (\"Cat\", 95)]\nsorted(students, key=lambda x: x[1], reverse=True)    # 按分数降序\nsorted(students, key=lambda x: (-x[1], x[0]))         # 分数降序、同分姓名升序\n\nmax(students, key=lambda x: x[1])                     # 最高分元组\nmin(students, key=lambda x: x[1])                     # 最低分元组\n\norders = [{\"id\": \"O1\", \"qty\": 3, \"unit\": 20}]\nsorted(orders, key=lambda o: o[\"qty\"] * o[\"unit\"], reverse=True)",
-        "example": "# 1) 字典按值降序排名\nscores = {\"Amy\": 82, \"Bob\": 95, \"Cat\": 78, \"Dan\": 91}\nranked_dict = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)\nfor name, sc in ranked_dict:\n    print(f\"{name}: {sc}\")\n\n# 2) 多级排序：分数降序，同分按姓名升序\nrecords = [(\"Dan\", 88), (\"Amy\", 95), (\"Bob\", 88), (\"Cat\", 95)]\nmulti_ranked = sorted(records, key=lambda x: (-x[1], x[0]))\nprint(\"多级排序:\", multi_ranked)\n\n# 3) 字典列表排序与 max/min(key=...)\nitems = [\n    {\"name\": \"Pen\", \"qty\": 10, \"unit\": 2.5},\n    {\"name\": \"Book\", \"qty\": 2, \"unit\": 40.0},\n    {\"name\": \"Lamp\", \"qty\": 1, \"unit\": 55.0}\n]\nby_val = sorted(items, key=lambda d: d[\"qty\"] * d[\"unit\"], reverse=True)\nbest_item = max(items, key=lambda d: d[\"qty\"] * d[\"unit\"])\ncheapest = min(items, key=lambda d: d[\"unit\"])\nprint(\"按总额降序:\", [d[\"name\"] for d in by_val])\nprint(\"总额最高:\", best_item[\"name\"], \"| 单价最低:\", cheapest[\"name\"])",
+        "syntax": "# 内置函数，无需 import；sorted() 返回新列表（不改原数据），list.sort() 原地修改返回 None\nstudents = [(\"Dan\", 88), (\"Amy\", 95), (\"Bob\", 88), (\"Cat\", 95)]\nsorted(students, key=lambda x: x[1], reverse=True)    # 自动把每个元组喂给 x，按 x[1] 分数降序\nsorted(students, key=lambda x: (-x[1], x[0]))         # 多级排序：分数降序（-x[1]），同分姓名升序（x[0]）\n\nmax(students, key=lambda x: x[1])                     # 直接返回分数最高的整条元组\nmin(students, key=lambda x: x[1])                     # 直接返回分数最低的整条元组\n\norders = [{\"id\": \"O1\", \"qty\": 3, \"unit\": 20}]\nsorted(orders, key=lambda o: o[\"qty\"] * o[\"unit\"], reverse=True)  # 按动态计算的总额降序",
+        "example": "# --- 块 1：字典按值降序排名 ---\nscores = {\"Amy\": 82, \"Bob\": 95, \"Cat\": 78, \"Dan\": 91}             # 原始字典（排序不改变原字典）\nranked_dict = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)  # items() 喂入 (姓名, 分数) 给 kv，按 kv[1] 降序返回新列表\nfor name, sc in ranked_dict:                                      # 依次解包排好序的 (姓名, 分数) 元组\n    print(f\"{name}: {sc}\")\n\n# --- 块 2：元组列表多级排序（分数降序、同分姓名升序） ---\nrecords = [(\"Dan\", 88), (\"Amy\", 95), (\"Bob\", 88), (\"Cat\", 95)]     # 含同分记录的 (姓名, 分数) 列表\nmulti_ranked = sorted(records, key=lambda x: (-x[1], x[0]))       # 先比 -x[1]（分数高在前），同分再比 x[0]（字母序在前）\nprint(\"多级排序:\", multi_ranked)\n\n# --- 块 3：字典列表按计算字段排序与 max / min(key=...) ---\nitems = [                                                         # 商品字典列表\n    {\"name\": \"Pen\", \"qty\": 10, \"unit\": 2.5},\n    {\"name\": \"Book\", \"qty\": 2, \"unit\": 40.0},\n    {\"name\": \"Lamp\", \"qty\": 1, \"unit\": 55.0}\n]\nby_val = sorted(items, key=lambda d: d[\"qty\"] * d[\"unit\"], reverse=True)  # 把每个字典喂给 d，按 qty*unit 总额降序\nbest_item = max(items, key=lambda d: d[\"qty\"] * d[\"unit\"])        # 直接返回总额最大的整条商品字典\ncheapest = min(items, key=lambda d: d[\"unit\"])                    # 直接返回单价最低的整条商品字典\nprint(\"按总额降序:\", [d[\"name\"] for d in by_val])\nprint(\"总额最高:\", best_item[\"name\"], \"| 单价最低:\", cheapest[\"name\"])",
         "walkthrough": [
           {
             "line": "sorted(scores.items(), key=lambda kv: kv[1], reverse=True)",
-            "note": "scores.items() 生成 (姓名, 分数) 序列，按第 2 项 kv[1] 降序排列。"
+            "note": "scores.items() 提供 (姓名, 分数) 元组序列，sorted 自动把每项喂给 kv，按分数 kv[1] 降序生成新列表。"
           },
           {
             "line": "sorted(records, key=lambda x: (-x[1], x[0]))",
-            "note": "用 -x[1] 实现分数降序，同分时自动比较 x[0] 实现姓名升序（Amy 在 Cat 前，Bob 在 Dan 前）。"
+            "note": "元组第一项 -x[1] 让分数降序，同分时自动比较第二项 x[0] 让姓名升序（Amy 在 Cat 前，Bob 在 Dan 前）。"
           },
           {
             "line": "sorted(items, key=lambda d: d[\"qty\"] * d[\"unit\"], reverse=True)",
-            "note": "key 函数不仅能取字段，还能动态计算总额作为排序依据。"
+            "note": "key 函数既可直接取字段，也可实时计算总额作为排序依据，返回排序后的新字典列表。"
           },
           {
             "line": "max(items, key=lambda d: d[\"qty\"] * d[\"unit\"])",
-            "note": "直接返回总额最大的那条字典记录，min(..., key=...) 同理。"
+            "note": "直接返回总额最大的那条原始字典记录，min(..., key=...) 同理。"
           }
         ],
         "practice": {
@@ -139,36 +143,36 @@ const WEEKS_PART2 = [
         "title": "类 class、__init__、self 与 __str__",
         "concept": [
           {
-            "h": "类、对象与 self 是什么？",
-            "p": "无需 import。类（class）是“图纸”，对象是按图纸造出来的具体个体，把「属性数据 + 方法函数」打包在一起。__init__(self, ...) 在创建对象时自动运行；self 就代表“正在干活的当前对象自己”——定义方法时必须占第 1 个参数位，调用 r.area() 时不用传。"
+            "h": "类、对象、__init__ 与 self 分别是什么？",
+            "p": "无需 import。类（class）是定义属性与方法的图纸，调用 ClassName(...) 会按图纸创建一个具体对象，并自动执行 __init__(self, ...) 初始化属性。self 指代“正在执行方法的当前对象自己”——定义实例方法时 self 必须排在第 1 位，但调用 r.get_score() 时由 Python 自动把 r 传给 self，调用时绝对不要手动传 self。"
           },
           {
             "h": "__str__(self) 决定 print(对象) 显示什么",
-            "p": "当你写 print(r) 时，Python 会自动调用 r 的 __str__(self)，里面必须用 return 返回字符串（绝不能在里面写 print()，否则报 TypeError）。"
+            "p": "当执行 print(r) 或 str(r) 时，Python 会自动调用 r.__str__()。方法内部必须用 return 返回一个字符串（切忌在 __str__ 里写 print()，否则函数返回 None 会报 TypeError）。"
           },
           {
-            "h": "改值方法与合法性校验",
-            "p": "像 set_score(self, new_score) 这类修改属性的方法，先用 if 检查新值是否在合法范围，合法才改 self.score 并 return True，不合法就原样不动并 return False。"
+            "h": "取值方法与带校验的改值方法（原地修改对象）",
+            "p": "查询方法（如 get_score、is_positive）读取 self.属性 并返回结果，不改动对象；修改方法（如 set_score(self, new_score)）先用 if 检查新值是否合法，合法才原地修改 self.score 并 return True，非法则保持原值不变并 return False。"
           }
         ],
-        "syntax": "class EditorReview:\n    def __init__(self, editor_name, score, comment):\n        self.editor_name = editor_name\n        self.score = score\n        self.comment = comment\n\n    def get_score(self):\n        return self.score\n\n    def set_score(self, new_score):\n        if 1 <= new_score <= 5:\n            self.score = new_score\n            return True\n        return False\n\n    def __str__(self):\n        return f\"{self.editor_name}: {self.score} - {self.comment}\"",
-        "example": "class EditorReview:\n    def __init__(self, editor_name, score, comment):\n        self.editor_name = editor_name\n        self.score = score\n        self.comment = comment\n\n    def get_score(self):\n        return self.score\n\n    def set_score(self, new_score):\n        if 1 <= new_score <= 5:\n            self.score = new_score\n            return True\n        return False\n\n    def is_positive(self):\n        return self.score >= 4\n\n    def __str__(self):\n        return f\"{self.editor_name}: {self.score} - {self.comment}\"\n\nr = EditorReview(\"Editor1\", 5, \"Clear and accurate\")\nprint(r)\nprint(\"好评?\", r.is_positive(), \"| 当前分:\", r.get_score())\nprint(\"改分为 9（非法）:\", r.set_score(9), \"| 改分为 3（合法）:\", r.set_score(3))\nprint(\"更新后:\", r)",
+        "syntax": "# 面向对象属于 Python 内置语法，无需 import\nclass EditorReview:\n    def __init__(self, editor_name, score, comment):  # 创建对象时自动运行\n        self.editor_name = editor_name                # 挂载到当前对象 self 上的实例属性\n        self.score = score\n        self.comment = comment\n\n    def get_score(self):                              # 查询方法：不修改对象，返回当前分数\n        return self.score\n\n    def set_score(self, new_score):                   # 改值方法：先校验范围，合法才原地修改 self.score\n        if 1 <= new_score <= 5:\n            self.score = new_score\n            return True\n        return False\n\n    def __str__(self):                                # print(r) 自动触发，必须 return 字符串\n        return f\"{self.editor_name}: {self.score} - {self.comment}\"\n\nr = EditorReview(\"Editor1\", 5, \"Clear\")               # 调用时不要传 self！Python 自动传入 r",
+        "example": "# --- 块 1：定义 EditorReview 类（属性、校验方法与 __str__） ---\nclass EditorReview:                                   # 定义审稿意见类（图纸）\n    def __init__(self, editor_name, score, comment):  # 构造函数：调用 EditorReview(...) 时自动执行\n        self.editor_name = editor_name                # 将编辑姓名绑定为当前对象的实例属性\n        self.score = score                            # 将评分绑定为实例属性\n        self.comment = comment                        # 将评语绑定为实例属性\n\n    def get_score(self):                              # 取值方法：读取 self.score 并返回\n        return self.score\n\n    def set_score(self, new_score):                   # 改值方法：校验合法性后再原地更新 self.score\n        if 1 <= new_score <= 5:                       # 仅允许 1 到 5 之间的分数\n            self.score = new_score                    # 合法：原地修改对象属性\n            return True                               # 返回 True 表示修改成功\n        return False                                  # 非法：不改原值，返回 False\n\n    def is_positive(self):                            # 业务判断方法：返回布尔值 True/False\n        return self.score >= 4\n\n    def __str__(self):                                # 定义对象的字符串表示，print(r) 时自动调用\n        return f\"{self.editor_name}: {self.score} - {self.comment}\"  # 必须 return 字符串\n\nprint(\"类已定义完成:\", EditorReview.__name__)\n\n# --- 块 2：创建对象并调用查询方法与 __str__ ---\nr = EditorReview(\"Editor1\", 5, \"Clear and accurate\")  # 自动调用 __init__，Python 自动把 r 传给 self\nprint(\"直接打印对象:\", r)                             # 自动调用 r.__str__() 得到格式化字符串\nprint(\"是否好评:\", r.is_positive(), \"| 当前分:\", r.get_score())  # 调用方法时不传 self\n\n# --- 块 3：测试非法与合法改分（观察原地修改效果） ---\nok_bad = r.set_score(9)                               # 9 超出 1~5，拒绝修改并返回 False\nok_good = r.set_score(3)                              # 3 合法，原地把 r.score 改为 3 并返回 True\nprint(\"改分为 9（非法）:\", ok_bad, \"| 改分为 3（合法）:\", ok_good)\nprint(\"更新后的对象:\", r)                             # 再次打印可见分数已变为 3",
         "walkthrough": [
           {
             "line": "def __init__(self, editor_name, score, comment):",
-            "note": "构造函数接收外部传入的 3 个参数并挂在 self 上；调用 EditorReview(...) 时不用传 self。"
+            "note": "构造函数接收 3 个外部实参并保存到 self 上；调用 EditorReview(...) 时会自动运行，且无需传入 self。"
           },
           {
             "line": "def set_score(self, new_score): if 1 <= new_score <= 5:",
-            "note": "Setter 在修改前校验范围，非法值 9 会被拒绝并返回 False，原分数不受影响。"
+            "note": "改值方法先校验范围：传入 9 会被拒绝并返回 False，原分数保持不变；传入 3 才原地修改 self.score。"
           },
           {
             "line": "def is_positive(self): return self.score >= 4",
-            "note": "实例方法读取 self.score，直接返回布尔值 True 或 False。"
+            "note": "实例方法读取当前对象的 self.score，直接返回布尔值 True 或 False。"
           },
           {
             "line": "def __str__(self): return f\"{self.editor_name}: {self.score} - {self.comment}\"",
-            "note": "print(r) 自动调用 __str__；务必使用 return 返回字符串，不要写 print()。"
+            "note": "执行 print(r) 时自动调用 __str__；内部必须用 return 返回字符串，不可写成 print()。"
           }
         ],
         "practice": {
@@ -196,40 +200,40 @@ const WEEKS_PART2 = [
         "title": "类变量、对象列表与双类协作",
         "concept": [
           {
-            "h": "全员共享的类变量 vs 个人专属的 self.属性",
-            "p": "写在 class 里面、def 外面的是类变量，所有对象共用同一份（如总计数）；修改它必须写 类名.变量 += 1（如果误写 self.变量 += 1，只会在自己对象里另建一份私有的，改不到大家共用的）。"
+            "h": "类变量 vs 实例属性（self.xxx）",
+            "p": "无需 import。写在 class 内、def 之外的是类变量，所有对象共享同一份（如出版社名、总文章计数）；写在 __init__ 中的 self.xxx 是实例属性，每个对象各自独立。修改共享类变量必须写 类名.变量 += 1——若误写 self.变量 += 1，只会给当前对象另建一份同名实例属性，改不到公共类变量。"
           },
           {
-            "h": "对象列表的构成与遍历",
-            "p": "列表里可以装多个对象（如 [Book(...), Book(...)]）→ for b in books 每次吐出 1 个完整对象，直接用 b.属性 或 b.方法() 操作它。"
+            "h": "组合（Composition）：一个对象持有另一类对象的列表",
+            "p": "外层容器对象（如 Article）可以把 self.reviews = [] 作为实例属性，通过 add_review(self, rev) 原地向列表追加内层条目对象（Review）。遍历 for r in self.reviews 时，每次取出一个完整 Review 对象，可直接读取 r.score 或 print(r)。"
           },
           {
-            "h": "双类协作与空列表防除零（Q1 核心）",
-            "p": "外层容器类（如 ReadingList）用 self.books = [] 存内层条目对象（Book）。算均分前先判断 if not self.books: return (False, 0.0) 防止除以 0；方法可以直接 return (bool, float) 元组给外部解包。"
+            "h": "空列表防除零与元组返回值（Q1 核心）",
+            "p": "对 self.reviews 求均值前，先判断 if not self.reviews: return False, 0.0 避免列表为空时除以 0 报错；方法可以 return (bool, float) 元组，供调用方直接解包为两个变量（如 ready, avg = a1.evaluate()）。"
           }
         ],
-        "syntax": "class Article:\n    total_articles = 0              # 类变量（全局共享）\n\n    def __init__(self, title):\n        self.title = title          # 实例变量（对象独有）\n        self.reviews = []           # 存放 Review 对象列表\n        Article.total_articles += 1 # 必须通过类名自增！\n\n    def add_review(self, rev):\n        self.reviews.append(rev)\n\n    def evaluate(self):\n        if not self.reviews:\n            return False, 0.0       # 空列表保护\n        avg = sum(r.score for r in self.reviews) / len(self.reviews)\n        return (avg >= 3), avg      # 返回 (bool, float) 元组",
-        "example": "class Review:\n    def __init__(self, editor, score):\n        self.editor = editor\n        self.score = score\n\n    def __str__(self):\n        return f\"{self.editor}: {self.score}\"\n\nclass Article:\n    publisher = \"CityU Daily\"       # 类变量\n    total_articles = 0              # 类变量计数器\n\n    def __init__(self, title):\n        self.title = title\n        self.reviews = []           # 存放 Review 对象\n        Article.total_articles += 1\n\n    def add_review(self, rev):\n        self.reviews.append(rev)\n\n    def high_editors(self, min_score):\n        return [r.editor for r in self.reviews if r.score >= min_score]\n\n    def evaluate(self):\n        if not self.reviews:\n            return False, 0.0\n        avg = sum(r.score for r in self.reviews) / len(self.reviews)\n        return (avg >= 3), avg\n\na1 = Article(\"AI News\")\na2 = Article(\"Campus Tech\")\na1.add_review(Review(\"Ed1\", 5))\na1.add_review(Review(\"Ed2\", 4))\na1.add_review(Review(\"Ed3\", 2))\nready, avg = a1.evaluate()\nprint(Article.publisher, \"| 总文章数:\", Article.total_articles)\nprint(f\"{a1.title} -> 均分: {avg:.2f}, 可发布: {ready}, 高分编辑: {a1.high_editors(4)}\")\nfor rev in a1.reviews:\n    print(\" -\", rev)",
+        "syntax": "# 无需 import；区分共享类变量与对象独有实例属性\nclass Article:\n    total_articles = 0              # 类变量：所有 Article 实例共享\n\n    def __init__(self, title):\n        self.title = title          # 实例属性：每篇文章独有\n        self.reviews = []           # 组合：存放多个 Review 对象的列表\n        Article.total_articles += 1 # 必须通过类名自增，切忌写 self.total_articles += 1\n\n    def add_review(self, rev):      # 原地向当前文章的 reviews 列表追加对象\n        self.reviews.append(rev)\n\n    def evaluate(self):\n        if not self.reviews:        # 空列表保护，防止除零 ZeroDivisionError\n            return False, 0.0\n        avg = sum(r.score for r in self.reviews) / len(self.reviews)\n        return (avg >= 3), avg      # 返回 (bool, float) 元组供外部分别接收",
+        "example": "# --- 块 1：定义条目类 Review 与容器类 Article（类变量 + 组合） ---\nclass Review:                                         # 内层条目类：表示一条审稿记录\n    def __init__(self, editor, score):                # 保存每条记录独有的编辑名与分数\n        self.editor = editor\n        self.score = score\n\n    def __str__(self):                                # print(rev) 时自动输出可读文本\n        return f\"{self.editor}: {self.score}\"\n\nclass Article:                                        # 外层容器类：管理一篇文章及其全部审稿意见\n    publisher = \"CityU Daily\"                         # 类变量：所有文章对象共享\n    total_articles = 0                                # 类变量：统计一共创建了多少篇文章\n\n    def __init__(self, title):\n        self.title = title                            # 实例属性：当前文章标题\n        self.reviews = []                             # 组合关系：存放 Review 对象的列表（每篇独立）\n        Article.total_articles += 1                   # 通过类名累加共享计数器\n\n    def add_review(self, rev):                        # 原地向 self.reviews 追加一个 Review 对象\n        self.reviews.append(rev)\n\n    def high_editors(self, min_score):                # 遍历对象列表，返回分数达标的编辑名新列表\n        return [r.editor for r in self.reviews if r.score >= min_score]\n\n    def evaluate(self):                               # 计算均分并返回 (是否可发布, 均分) 元组\n        if not self.reviews:                          # 空列表保护，避免除以 0 报错\n            return False, 0.0\n        avg = sum(r.score for r in self.reviews) / len(self.reviews)\n        return (avg >= 3), avg\n\nprint(\"默认出版社:\", Article.publisher, \"| 初始文章数:\", Article.total_articles)\n\n# --- 块 2：创建文章对象并向列表添加 Review 对象 ---\na1 = Article(\"AI News\")                               # total_articles 由 0 变为 1\na2 = Article(\"Campus Tech\")                           # total_articles 由 1 变为 2\na1.add_review(Review(\"Ed1\", 5))                       # 向 a1.reviews 追加第 1 个 Review 对象\na1.add_review(Review(\"Ed2\", 4))                       # 向 a1.reviews 追加第 2 个 Review 对象\na1.add_review(Review(\"Ed3\", 2))                       # 向 a1.reviews 追加第 3 个 Review 对象\nprint(\"总文章数:\", Article.total_articles, \"| a1 审稿数:\", len(a1.reviews), \"| a2 审稿数:\", len(a2.reviews))\n\n# --- 块 3：调用评估与筛选方法，并遍历对象列表 ---\nready, avg = a1.evaluate()                            # 解包返回的 (bool, float) 元组\nempty_ready, empty_avg = a2.evaluate()                # 测试空列表防除零分支\nprint(f\"{a1.title} -> 均分: {avg:.2f}, 可发布: {ready}, 高分编辑: {a1.high_editors(4)}\")\nprint(f\"{a2.title}（无审稿）-> 均分: {empty_avg:.2f}, 可发布: {empty_ready}\")\nfor rev in a1.reviews:                                # 依次取出每个 Review 对象并触发 __str__\n    print(\" -\", rev)",
         "walkthrough": [
           {
             "line": "Article.total_articles += 1",
-            "note": "通过类名递增类变量；创建 a1、a2 后 Article.total_articles 变为 2。"
+            "note": "通过类名递增共享类变量；创建 a1、a2 两个对象后，Article.total_articles 变为 2。"
           },
           {
-            "line": "self.reviews.append(rev)",
-            "note": "把 Review 对象存入 Article 的实例列表，实现双类协作。"
+            "line": "self.reviews = [] 与 self.reviews.append(rev)",
+            "note": "组合模式：每个 Article 对象内部持有一个独立列表，用来存放多个 Review 对象。"
           },
           {
             "line": "[r.editor for r in self.reviews if r.score >= min_score]",
-            "note": "遍历对象列表按属性筛选并提取编辑姓名。"
+            "note": "遍历对象列表，按每个对象的属性 r.score 筛选并提取编辑名，返回新列表。"
           },
           {
             "line": "if not self.reviews: return False, 0.0",
-            "note": "空列表保护，避免没有审核记录时除以 0 报错。"
+            "note": "空列表防除零保护：如 a2 尚无审稿记录时安全返回 (False, 0.0)。"
           },
           {
             "line": "ready, avg = a1.evaluate()",
-            "note": "解包方法返回的 (bool, float) 元组，便于后续分别格式化输出。"
+            "note": "直接解包方法返回的 (bool, float) 元组，便于分别格式化输出。"
           }
         ],
         "practice": {
@@ -257,36 +261,36 @@ const WEEKS_PART2 = [
         "title": "继承、重写 super() 与 isinstance",
         "concept": [
           {
-            "h": "继承怎么写、起什么作用？",
-            "p": "写 class 子类(父类): 后，子类不用重抄代码，自动拥有父类的全部属性与方法；还支持多层继承（如 VIPAccount 继承 SavingsAccount 继承 Account）。"
+            "h": "继承怎么写？有什么作用？",
+            "p": "无需 import。写 class 子类(父类): 后，子类自动拥有父类的全部属性与方法，无需重复编写；且支持多层继承（如 Shuttle 继承 Bus，Bus 继承 Vehicle）。"
           },
           {
-            "h": "super() 到底是什么意思？",
-            "p": "当子类想在父类基础上“加一点新逻辑”时，super() 就是把父类请出来先干它的活：如 super().__init__(name) 先让父类存好 name，或 super().annual_interest() + 50 在父类年息上加 50（千万别写 self.同名方法()，会自己调自己无限循环）。"
+            "h": "方法重写（Overriding）与 super() 的作用",
+            "p": "子类定义与父类同名的方法即可覆盖父类逻辑（方法重写）。若需要在父类基础上扩展，调用 super().__init__(...) 复用父类构造函数初始化公共属性，或调用 super().fare() 复用父类结果再加工（注意：重写方法内部不可调 self.fare()，否则会无限递归调用自身）。"
           },
           {
-            "h": "用 isinstance() 判断对象归属",
-            "p": "把父类和子类对象放进同一个列表，循环调用同名方法会自动各执行各的版本。isinstance(对象, 父类) 用来检查“这个对象是不是某类或其子类造出来的”（子类对象对父类也返回 True）。"
+            "h": "多态遍历与 isinstance() / issubclass()",
+            "p": "将父类与各子类对象放入同一列表，循环调用 v.fare() 会自动执行各自类对应的版本。内置函数 isinstance(对象, 类名) 返回 True/False，检查对象是否属于该类或其子类（子类实例对父类也返回 True）；issubclass(子类, 父类) 检查类与类的继承关系。"
           }
         ],
-        "syntax": "class Vehicle:\n    def __init__(self, name, capacity):\n        self.name = name\n        self.capacity = capacity\n    def fare(self):\n        return self.capacity * 100\n\nclass Bus(Vehicle):\n    def __init__(self, name, capacity, route):\n        super().__init__(name, capacity)  # 复用父类构造\n        self.route = route\n    def fare(self):\n        return super().fare() * 1.10      # 复用父类方法再加工\n\nisinstance(bus, Vehicle)   # True\nissubclass(Bus, Vehicle)   # True",
-        "example": "class Vehicle:\n    def __init__(self, name, capacity):\n        self.name = name\n        self.capacity = capacity\n\n    def fare(self):\n        return self.capacity * 100\n\nclass Bus(Vehicle):\n    def __init__(self, name, capacity, route):\n        super().__init__(name, capacity)\n        self.route = route\n\n    def fare(self):\n        return super().fare() * 1.10\n\nclass Shuttle(Bus):\n    def fare(self):\n        return super().fare() + 200\n\nfleet = [Vehicle(\"Van\", 10), Bus(\"School Bus\", 50, \"R1\"), Shuttle(\"Airport Express\", 30, \"A1\")]\nfor v in fleet:\n    print(f\"{v.name}: fare={v.fare():.1f} | is Bus? {isinstance(v, Bus)} | is Vehicle? {isinstance(v, Vehicle)}\")\nprint(\"issubclass(Shuttle, Vehicle):\", issubclass(Shuttle, Vehicle))",
+        "syntax": "# 内置语法与内置函数，无需 import\nclass Vehicle:\n    def __init__(self, name, capacity):\n        self.name = name\n        self.capacity = capacity\n    def fare(self):\n        return self.capacity * 100\n\nclass Bus(Vehicle):                        # Bus 继承父类 Vehicle\n    def __init__(self, name, capacity, route):\n        super().__init__(name, capacity)   # 调用父类 __init__，复用属性初始化（无需传 self）\n        self.route = route                 # 补充子类独有属性\n    def fare(self):                        # 重写 fare()：先用 super().fare() 算父类票价再加 10%\n        return super().fare() * 1.10\n\nisinstance(bus, Vehicle)                   # True（Bus 对象也属于父类 Vehicle）\nissubclass(Bus, Vehicle)                   # True（判断类之间的继承关系）",
+        "example": "# --- 块 1：定义父类 Vehicle 与子类 Bus（super 复用构造与方法） ---\nclass Vehicle:                                        # 定义基类（父类）\n    def __init__(self, name, capacity):               # 初始化名称与载客量\n        self.name = name\n        self.capacity = capacity\n\n    def fare(self):                                   # 父类基础计费规则：载客量 * 100\n        return self.capacity * 100\n\nclass Bus(Vehicle):                                   # 定义子类 Bus，继承自 Vehicle\n    def __init__(self, name, capacity, route):\n        super().__init__(name, capacity)              # 先调用父类构造，复用 name 与 capacity 初始化\n        self.route = route                            # 再添加 Bus 专属属性 route\n\n    def fare(self):                                   # 重写父类 fare() 方法\n        return super().fare() * 1.10                  # 复用 Vehicle.fare() 并加收 10% 维护费\n\nprint(\"Bus 继承自 Vehicle?\", issubclass(Bus, Vehicle))\n\n# --- 块 2：定义二级子类 Shuttle（多层继承） ---\nclass Shuttle(Bus):                                   # 继承自 Bus（自动继承 Bus.__init__）\n    def fare(self):                                   # 再次重写 fare()\n        return super().fare() + 200                   # 调用上一级 Bus.fare() 后再加 200 附加费\n\nprint(\"Shuttle 继承自 Bus?\", issubclass(Shuttle, Bus), \"| 继承自 Vehicle?\", issubclass(Shuttle, Vehicle))\n\n# --- 块 3：构建混合车队，测试多态调用与 isinstance ---\nfleet = [                                             # 将父类与不同子类对象放进同一列表\n    Vehicle(\"Van\", 10),\n    Bus(\"School Bus\", 50, \"R1\"),\n    Shuttle(\"Airport Express\", 30, \"A1\")\n]\nfor v in fleet:                                       # 多态：同一个 v.fare() 自动调用各对象所属类的版本\n    print(f\"{v.name}: fare={v.fare():.1f} | is Bus? {isinstance(v, Bus)} | is Vehicle? {isinstance(v, Vehicle)}\")",
         "walkthrough": [
           {
             "line": "class Bus(Vehicle): ... super().__init__(name, capacity)",
-            "note": "Bus 继承 Vehicle，先通过 super().__init__ 初始化 name 与 capacity，再添加专属属性 route。"
+            "note": "Bus 继承 Vehicle，先用 super().__init__ 复用父类初始化 name 和 capacity，再新增专属属性 route。"
           },
           {
             "line": "return super().fare() * 1.10",
-            "note": "先调用父类 Vehicle.fare() 得到 5000，再加收 10% 维护费得 5500.0。"
+            "note": "重写 fare() 时调用父类 Vehicle.fare()（50*100=5000），再乘 1.10 得到 5500.0。"
           },
           {
-            "line": "class Shuttle(Bus):",
-            "note": "多层继承示例：Shuttle 的 super().fare() 会先调用 Bus.fare()，再加 200。"
+            "line": "class Shuttle(Bus): ... return super().fare() + 200",
+            "note": "多层继承：Shuttle 自动沿用 Bus.__init__，其 super().fare() 先调用 Bus.fare() 得 3300.0，再加 200 得 3500.0。"
           },
           {
-            "line": "isinstance(v, Bus) / isinstance(v, Vehicle)",
-            "note": "Shuttle 既是 Bus 的实例，也是 Vehicle 的实例，二者都返回 True。"
+            "line": "isinstance(v, Bus) 与 isinstance(v, Vehicle)",
+            "note": "isinstance 检查对象是否属于某类或其子类：Shuttle 对象对 Bus 和 Vehicle 均返回 True。"
           }
         ],
         "practice": {
@@ -321,40 +325,40 @@ const WEEKS_PART2 = [
         "title": "数组创建、shape、reshape 与 2D 切片",
         "concept": [
           {
-            "h": "先 import！NumPy 数组由什么构成？",
-            "p": "使用前必须写 import numpy as np。2D 数组是由「行 × 列」同类型数字排成的矩阵 → for row in arr 默认每次吐出一整行（1D 数组）；和列表不同，数组可以直接整张表一起加减乘除。"
+            "h": "先 import！NumPy 2D 数组是什么？",
+            "p": "使用前必须先写 import numpy as np。NumPy 二维数组（ndarray）是元素类型一致的「行 × 列」数值矩阵；与 Python 列表不同，它支持整张表直接加减乘除，且运算返回新数组、不修改原数组。对 2D 数组执行 for row in A 时，默认每次取出一整行（1D 数组）。"
           },
           {
-            "h": "怎么造数组 & 看形状？",
-            "p": "np.array(列表) 把列表转数组；np.arange(1, 13) 生成 1..12（不含尾）；np.linspace(0, 1, 5) 等距生成 5 个点（含尾）；np.zeros((2,3)) 造全 0 阵。arr.shape 看 (行数, 列数)，.reshape(3, 4) 改排成 3 行 4 列（填 -1 自动推算），arr.T 行列转置。"
+            "h": "常用创建方法、查看属性与 reshape / 转置",
+            "p": "np.array(列表) 将列表转数组；np.arange(1, 13) 生成 1..12（不含右端点 13）；np.linspace(0, 10, 5) 在 [0, 10] 等距生成 5 个浮点数（含右端点）；np.zeros((2, 3)) 生成全 0 浮点阵。A.shape 查看 (行数, 列数)，A.ndim 看维数，A.dtype 看元素类型；A.reshape(3, 4)（填 -1 可自动推算该维大小）与 A.T（行列转置）均返回重排后的新数组/视图，不会改动原变量形状。"
           },
           {
-            "h": "二维切片 arr[行, 列]",
-            "p": "逗号前选行、逗号后选列，单独一个冒号 : 代表“全选”（如 A[:, :6] 取全部行的前 6 列）；想挑不连续的第 0 行和第 3 行，把行号放列表里：A[[0, 3], :]。"
+            "h": "2D 索引 A[row, col] 与切片 A[行范围, 列范围]",
+            "p": "方括号里逗号前管行、逗号后管列（均为 0-based，连续切片不含右端点）：取单个元素写 A[1, 2]；单独写冒号 : 表示全选（如 A[:, :2] 取所有行的前 2 列）；挑不连续的行或列用花式索引传入下标列表，如 A[[0, 2], :]（花式索引返回新副本）。"
           }
         ],
-        "syntax": "import numpy as np\nnp.zeros((2, 3)); np.ones((2, 3))\nnp.arange(1, 13)              # 1..12（不含 13）\nnp.linspace(0, 10, 5)         # [0., 2.5, 5., 7.5, 10.]（含端点）\n\nA = np.arange(1, 13).reshape(-1, 4)  # 自动算成 (3, 4)\nA.shape, A.ndim, A.dtype      # (3, 4), 2, int64\nA[:, :2]                      # 切片：所有行的前 2 列\nA[[0, 2], :]                  # 花式索引：挑第 0 行和第 2 行\nA.T                           # 转置成 (4, 3)",
-        "example": "import numpy as np\n\n# 1) 创建数组与查看属性\npts = np.linspace(0, 10, 5)\nz = np.zeros((2, 3))\nA = np.arange(1, 13).reshape(-1, 4)\nprint(\"linspace(0, 10, 5):\", pts)\nprint(\"zeros 形状:\", z.shape, \"| dtype:\", z.dtype)\nprint(\"矩阵 A (3x4):\\n\", A)\nprint(\"shape:\", A.shape, \"| ndim:\", A.ndim, \"| dtype:\", A.dtype)\n\n# 2) 二维切片、花式索引与转置\nprint(\"前两列 A[:, :2]:\\n\", A[:, :2])\nprint(\"花式索引第 0 和第 2 行:\\n\", A[[0, 2], :])\nprint(\"花式索引第 1 和第 3 列:\\n\", A[:, [1, 3]])\nprint(\"转置后形状 A.T.shape:\", A.T.shape)",
+        "syntax": "import numpy as np\nnp.zeros((2, 3)); np.ones((2, 3))     # 传入形状元组，默认生成 float64 数组\nnp.arange(1, 13)                      # 1..12（不含右端点 13）\nnp.linspace(0, 10, 5)                 # [0., 2.5, 5., 7.5, 10.]（含两端点）\n\nA = np.arange(1, 13).reshape(-1, 4)   # 自动推算成 (3, 4) 二维数组\nA.shape, A.ndim, A.dtype              # 返回 (3, 4), 2, int64\nA[1, 2]                               # 单元素索引：第 1 行第 2 列（0-based）\nA[:, :2]                              # 2D 切片 [行范围, 列范围]：所有行的前 2 列\nA[[0, 2], :]                          # 花式索引：挑不连续的第 0 行和第 2 行\nA.T                                   # 转置成 (4, 3)（不改原变量 A）",
+        "example": "# --- 块 1：导入 NumPy、创建数组与查看属性 ---\nimport numpy as np                                    # 使用 NumPy 前必须导入（约定别名 np）\n\npts = np.linspace(0, 10, 5)                           # 在 0~10 间等距取 5 个点（含 0 和 10），返回 1D 浮点数组\nz = np.zeros((2, 3))                                  # 创建 2 行 3 列全 0 浮点矩阵\nA = np.arange(1, 13).reshape(-1, 4)                   # 生成 1~12 共 12 个整数，reshape(-1, 4) 自动排成 3x4 矩阵\nprint(\"linspace(0, 10, 5):\", pts)\nprint(\"zeros 形状:\", z.shape, \"| dtype:\", z.dtype)\nprint(\"矩阵 A (3x4):\\n\", A)\nprint(\"shape:\", A.shape, \"| ndim:\", A.ndim, \"| dtype:\", A.dtype)\n\n# --- 块 2：2D 单元素索引 [row, col] 与连续切片 [行范围, 列范围] ---\nval = A[1, 2]                                         # 取第 1 行第 2 列（0-based，即第 2 行第 3 列）-> 7\nleft2 = A[:, :2]                                      # 逗号前 : 全选行，逗号后 :2 选列 0~1（不含 2）\nsub = A[1:, 1:3]                                      # 选第 1 行到末尾、第 1~2 列，得到 2x2 子矩阵\nprint(\"单元素 A[1, 2]:\", val)\nprint(\"前两列 A[:, :2]:\\n\", left2)\nprint(\"中间子矩阵 A[1:, 1:3]:\\n\", sub)\n\n# --- 块 3：花式索引（不连续行列）与矩阵转置 ---\nrows_02 = A[[0, 2], :]                                # 用列表 [0, 2] 挑选不相邻的第 0 行和第 2 行\ncols_13 = A[:, [1, 3]]                                # 用列表 [1, 3] 挑选所有行的第 1 列和第 3 列\nAT = A.T                                              # 行列互换生成转置矩阵 (4, 3)，原矩阵 A 形状仍为 (3, 4)\nprint(\"第 0 和第 2 行 A[[0, 2], :]:\\n\", rows_02)\nprint(\"第 1 和第 3 列 A[:, [1, 3]]:\\n\", cols_13)\nprint(\"转置后形状 A.T.shape:\", AT.shape, \"| 原 A.shape:\", A.shape)",
         "walkthrough": [
           {
-            "line": "np.linspace(0, 10, 5)",
-            "note": "在 0 到 10 之间均匀取 5 个点（包含 0 和 10），结果为浮点数组。"
+            "line": "pts = np.linspace(0, 10, 5)",
+            "note": "在 0 到 10 之间均匀取 5 个点（包含 0 和 10），返回 1D 浮点数组。"
           },
           {
-            "line": "np.arange(1, 13).reshape(-1, 4)",
-            "note": "生成 1~12 共 12 个整数，reshape(-1, 4) 自动算出 3 行 4 列。"
+            "line": "A = np.arange(1, 13).reshape(-1, 4)",
+            "note": "先生成 1~12（不含 13）的一维数组，再通过 reshape(-1, 4) 自动算出 3 行 4 列。"
           },
           {
-            "line": "A.shape, A.ndim, A.dtype",
-            "note": "分别查看矩阵形状 (3, 4)、维度数 2 以及元素数据类型。"
-          },
-          {
-            "line": "A[:, :2]",
-            "note": "冒号全选行，:2 选列索引 0 和 1（不含 2）。"
+            "line": "A[1, 2] 与 A[:, :2] / A[1:, 1:3]",
+            "note": "逗号前控制行、逗号后控制列（均为 0-based，连续切片不含右端点）；: 表示该维度全选。"
           },
           {
             "line": "A[[0, 2], :] 与 A[:, [1, 3]]",
-            "note": "花式索引传入索引列表，灵活挑选不相邻的指定行或指定列。"
+            "note": "花式索引传入下标列表，可一次挑出不相邻的指定行或指定列，返回新数组。"
+          },
+          {
+            "line": "AT = A.T",
+            "note": "返回行列互换后的 (4, 3) 转置视图，不会改变原矩阵 A 的形状。"
           }
         ],
         "practice": {
@@ -383,40 +387,40 @@ const WEEKS_PART2 = [
         "demo": "axis",
         "concept": [
           {
-            "h": "axis=0 与 axis=1 作用于哪个方向？",
-            "p": "同样需先 import numpy as np。对 2D 矩阵调用 .mean() / .sum() 时：axis=0 竖着压扁所有行，算出【每一列】的统计值；axis=1 横着压扁所有列，算出【每一行】的统计值。"
+            "h": "axis=0（竖着压缩每列）vs axis=1（横着压缩每行）",
+            "p": "需先写 import numpy as np。对 2D 数组调用 .mean() / .sum() / .max() 等聚合方法时：axis=0 沿行方向竖着压缩每一列（3×4 矩阵返回长度 4 的 1D 数组，即每列统计值）；axis=1 沿列方向横着压缩每一行（3×4 矩阵返回长度 3 的 1D 数组，即每行统计值）。不写 axis 则对全部元素求单个总值。"
           },
           {
-            "h": "按条件筛选与计数（True=1, False=0）",
-            "p": "写 A > 5 会生成一张同尺寸的 True/False 表；放进 A[A > 5] 就把 True 位置的数全部抠出来。多条件不能写 and/or，必须用 &（且）、|（或）、~（非）并给每个条件加括号 ()。因为 True 当 1 算，(B == 100).sum(axis=1) 就是在数每行有几个 100。"
+            "h": "布尔掩码筛选：& / | / ~ 必须加括号，True=1 可直接求和计数",
+            "p": "对数组写 A >= 3 会返回同形状的 True/False 布尔数组；放入 A[布尔数组] 会取出所有 True 位置的元素组成一维新数组（不改原数组）。多条件不能用 and / or / not，必须用 &（且）、|（或）、~（非）并给每个子条件加圆括号 ()。因为 True 当 1、False 当 0，写 (B == 100).sum(axis=1) 即可直接统计每行有多少个 100。"
           },
           {
-            "h": "np.where 与 np.all/np.any（Q2/Q3 核心）",
-            "p": "np.where(条件, 满足填的值, 不满足填的值) 逐格批量替换（如 A >= 每列均值 会自动让每列各自对比本列均值）；np.all(条件, axis=1) 判断某一行是否“全部格子都满足”。"
+            "h": "np.where 三参数（条件替换）vs 单参数（找坐标），以及 np.all / np.any",
+            "p": "① 三参数 np.where(条件, 满足填的值, 不满足填的值)：逐格替换并返回同形状的新数组（不改原数组），支持广播（如 A >= col_m 会把每列各自对比本列均值）；② 单参数 np.where(条件)：不替换，返回所有 True 位置的坐标元组（2D 返回 (行下标数组, 列下标数组)）；③ np.all(条件, axis=1) / np.any(条件, axis=1) 分别判断每行是否全部 / 至少一个格子满足条件。"
           }
         ],
-        "syntax": "import numpy as np\ncol_means = A.mean(axis=0)             # 每列均值（竖着算）\nrow_sums  = A.sum(axis=1)              # 每行总和\nmid_vals  = A[(A > 15) & (A < 45)]     # 多条件布尔筛选\nnot_zero  = A[~(A == 0)]               # 取反筛选\nB = np.where(A >= col_means, 100, 0)   # 广播条件替换\nnp.all(A < 50, axis=1)                 # 每行是否全部 < 50\nnp.any(A > 100, axis=1)                # 每行是否至少有一个 > 100",
-        "example": "import numpy as np\n\nA = np.array([\n    [4, 3, 5, 2],\n    [3, 4, 3, 2],\n    [5, 4, 4, 5]\n])\n# 1) axis=0（按列）与 axis=1（按行）\ncol_m = A.mean(axis=0)\nrow_s = A.sum(axis=1)\nprint(\"每列均值:\", np.round(col_m, 2), \"| 每行总和:\", row_s)\n\n# 2) 布尔掩码与 & / ~ 组合\nbetween = A[(A >= 3) & (A <= 4)]\nnot_two = A[~(A == 2)]\nprint(\"3~4 之间的元素:\", between, \"| 非 2 元素个数:\", len(not_two))\n\n# 3) np.where 广播替换 + np.all / np.any 按行判断\nB = np.where(A >= col_m, 100, 0)\nprint(\"广播替换 100/0:\\n\", B)\nprint(\"每行得 100 的次数:\", (B == 100).sum(axis=1))\nprint(\"每行是否全部 >= 3:\", np.all(A >= 3, axis=1))\nprint(\"每行是否存在 5 分:\", np.any(A == 5, axis=1))",
+        "syntax": "import numpy as np\ncol_means = A.mean(axis=0)             # 竖着压缩每列 -> 长度等于列数的 1D 数组\nrow_sums  = A.sum(axis=1)              # 横着压缩每行 -> 长度等于行数的 1D 数组\nmid_vals  = A[(A >= 3) & (A <= 4)]     # 多条件布尔筛选：用 & / | / ~，每个条件必须加括号 ()\nnot_zero  = A[~(A == 0)]               # 取反筛选，返回 1D 新数组\nB = np.where(A >= col_means, 100, 0)   # 三参数 np.where：条件替换，返回同形状新数组\nrows, cols = np.where(A == 5)          # 单参数 np.where：只查找满足条件的坐标 (行下标, 列下标)\nnp.all(A >= 3, axis=1)                 # 每行是否全部 >= 3 -> 1D 布尔数组\nnp.any(A == 5, axis=1)                 # 每行是否至少有一个 == 5 -> 1D 布尔数组",
+        "example": "# --- 块 1：构建 2D 矩阵并对比 axis=0（每列）与 axis=1（每行） ---\nimport numpy as np                                    # 导入 NumPy\n\nA = np.array([                                        # 创建 3 行 4 列的二维评分矩阵\n    [4, 3, 5, 2],\n    [3, 4, 3, 2],\n    [5, 4, 4, 5]\n])\ncol_m = A.mean(axis=0)                                # axis=0 竖着压缩每列 -> 得到 4 个列均值\nrow_s = A.sum(axis=1)                                 # axis=1 横着压缩每行 -> 得到 3 个行总和\nprint(\"每列均值 (axis=0):\", np.round(col_m, 2))\nprint(\"每行总和 (axis=1):\", row_s)\n\n# --- 块 2：布尔掩码筛选（& / ~ 加括号）与单参数 np.where 找坐标 ---\nbetween = A[(A >= 3) & (A <= 4)]                      # 多条件用 & 且各自加 ()，抠出所有 3~4 之间的元素成 1D 数组\nnot_two = A[~(A == 2)]                                # ~ 取反，保留所有不等于 2 的元素成 1D 数组\nr_idx, c_idx = np.where(A == 5)                       # 单参数 np.where 返回等于 5 的 (行坐标数组, 列坐标数组)\nprint(\"3~4 之间的元素:\", between, \"| 非 2 元素个数:\", len(not_two))\nprint(\"数值 5 的坐标 (行, 列):\", list(zip(r_idx.tolist(), c_idx.tolist())))\n\n# --- 块 3：三参数 np.where 广播替换 + 计数 + np.all / np.any ---\nB = np.where(A >= col_m, 100, 0)                      # 三参数广播替换：每列与本列均值比，达标变 100 否则变 0（返回新数组）\nhigh_cnt = (B == 100).sum(axis=1)                     # True=1/False=0，按行求和统计每行有几个 100\nall_ge3 = np.all(A >= 3, axis=1)                      # 判断每行是否所有元素都 >= 3\nany_eq5 = np.any(A == 5, axis=1)                      # 判断每行是否至少包含一个 5\nprint(\"广播替换 100/0:\\n\", B)\nprint(\"每行得 100 的次数:\", high_cnt)\nprint(\"每行全部 >= 3:\", all_ge3, \"| 每行存在 5 分:\", any_eq5)",
         "walkthrough": [
           {
-            "line": "A.mean(axis=0) 与 A.sum(axis=1)",
-            "note": "axis=0 纵向按列求均值（4 列得 4 个值）；axis=1 横向按行求和（3 行得 3 个值）。"
+            "line": "col_m = A.mean(axis=0) 与 row_s = A.sum(axis=1)",
+            "note": "axis=0 竖着压缩每列（4 列得 4 个均值）；axis=1 横着压缩每行（3 行得 3 个总和）。"
           },
           {
-            "line": "A[(A >= 3) & (A <= 4)]",
-            "note": "每个条件加圆括号并用 & 连接，抽出所有 3 到 4 之间的元素组成一维数组。"
+            "line": "A[(A >= 3) & (A <= 4)] 与 A[~(A == 2)]",
+            "note": "布尔掩码组合条件必须用 & / | / ~ 并给每个条件加括号，返回满足条件的 1D 新数组。"
           },
           {
-            "line": "np.where(A >= col_m, 100, 0)",
-            "note": "将每个元素与其所在列的均值比较，≥列均值变为 100，否则变为 0。"
+            "line": "r_idx, c_idx = np.where(A == 5)",
+            "note": "单参数 np.where 用于查找满足条件的坐标位置，2D 矩阵返回 (行下标数组, 列下标数组) 元组。"
           },
           {
-            "line": "(B == 100).sum(axis=1)",
-            "note": "True 按 1、False 按 0 按行求和，统计每一行中 100 出现的次数。"
+            "line": "B = np.where(A >= col_m, 100, 0)",
+            "note": "三参数 np.where 按广播规则将每个元素与其所在列均值比较，生成新的 100/0 矩阵（不改原 A）。"
           },
           {
-            "line": "np.all(A >= 3, axis=1) 与 np.any(A == 5, axis=1)",
-            "note": "沿每行汇总布尔结果：第 2 行全部 >= 3 为 True；第 0、2 行包含 5 为 True。"
+            "line": "(B == 100).sum(axis=1) 与 np.all / np.any",
+            "note": "布尔矩阵按行求和直接计数 100 的个数；np.all / np.any 按行汇总是否全部或至少一个满足条件。"
           }
         ],
         "practice": {
@@ -444,40 +448,40 @@ const WEEKS_PART2 = [
         "title": "并列最值、众数 np.unique 与 genfromtxt",
         "concept": [
           {
-            "h": "为什么不能只用 argmax() 找最值？",
-            "p": "需先 import numpy as np。arr.argmax() 只返回第 1 个最大值的下标，遇到并列第一会漏掉后面的！找全部并列最值：写 arr == arr.max() 得 True/False 筛选表，套 labels[arr == arr.max()] 拿名称，或用 np.where(arr == arr.max())[0] + 1 拿全部 1-based 编号。"
+            "h": "找全部并列最值：为什么不能只用 argmax()？",
+            "p": "需先写 import numpy as np。arr.argmax() 只返回第 1 个最大值的下标，遇到并列第一会漏掉后面的项。正确做法是先构造布尔掩码 arr == arr.max()：① 套标签数组 cities[mask] 拿到全部并列名称；② 或用单参数 np.where(arr == arr.max())[0] 拿到全部 0-based 下标（加 1 即 1-based 编号）。"
           },
           {
-            "h": "用 np.unique() 找众数（出现最多次的值）",
-            "p": "vals, cnts = np.unique(arr, return_counts=True) 会同时返回两个数组：去重后的所有值 vals 和各自出现次数 cnts；再用 vals[cnts == cnts.max()] 就能取出全部并列众数（若是 2D 表格，先用 .ravel() 拍扁成一维）。"
+            "h": "np.unique(arr, return_counts=True) 返回两个数组找众数",
+            "p": "作用于一维数组（2D 数组先用 .ravel() 展平为一维），传入 return_counts=True 后会同时返回两个 1D 数组：(vals, cnts)——分别是去重排序后的唯一值与各自出现频次。再用 vals[cnts == cnts.max()] 就能一次取出全部并列众数。"
           },
           {
-            "h": "用 np.genfromtxt() 读混合文字和数字的文件（Q3）",
-            "p": "np.genfromtxt(文件名, delimiter=\",\", dtype=str) 把逗号分隔文件整张读成 2D 字符串数组 raw，接着切片拆出城市名 raw[1:, 0] 和数字部分 raw[1:, 1:].astype(int)（跳过第 0 行表头并转整数）。"
+            "h": "np.genfromtxt(..., dtype=str) + .astype(float) 读取混合文本与数字文件",
+            "p": "若文本/CSV 文件同时包含表头、文字标签列和数字列，直接按默认浮点读取会把文字变成 nan。通用稳妥做法：先用 np.genfromtxt(文件名, delimiter=\",\", dtype=str) 整表读成 2D 字符串数组 raw，再切片拆出文字标签列 raw[1:, 0] 与数值区域 raw[1:, 1:].astype(float)（或 .astype(int)）返回新数值矩阵；也可用 skip_header=1, usecols=... 直接只读数值列。"
           }
         ],
-        "syntax": "import numpy as np\n# 1. 并列最值（1-based 编号与标签筛选）\nidx_1based = np.where(scores == scores.max())[0] + 1\ncleanest = cities[annual_avg == annual_avg.min()]\n\n# 2. 并列众数\nvals, cnts = np.unique(row, return_counts=True)\nmodes = vals[cnts == cnts.max()]\n\n# 3. genfromtxt 两种读法（CityAQIData.txt）\nraw = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", dtype=str)\ncities, aqi = raw[1:, 0], raw[1:, 1:].astype(int)\n# 或分列读取：\nnums = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", skip_header=1, usecols=range(1, 13))",
-        "example": "import numpy as np\n\n# 1) 并列最值与众数\nrow = np.array([3, 4, 3, 4, 5, 5])\nprint(\"并列最大值 1-based 位置:\", np.where(row == row.max())[0] + 1)\nvals, cnts = np.unique(row, return_counts=True)\nprint(\"并列众数:\", vals[cnts == cnts.max()], \"| 最大频次:\", cnts.max())\n\n# 2) 读取二维分号文本 names.txt 并展平 .ravel()\nraw_names = np.genfromtxt(\"names.txt\", dtype=str, delimiter=\";\")\nnames = np.array([s.strip() for s in raw_names.ravel() if s.strip()])\nu, c = np.unique(names, return_counts=True)\nprint(\"names.txt 出现最多的名字:\", u[c == c.max()], \"次数:\", c.max())\n\n# 3) 读取 CityAQIData.txt（方式 A 全读切片 vs 方式 B skip_header + usecols）\nraw_aqi = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", dtype=str)\ncities = raw_aqi[1:, 0]\naqi = raw_aqi[1:, 1:].astype(int)\naqi_alt = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", skip_header=1, usecols=range(1, 13))\nannual = aqi.mean(axis=1)\nprint(\"城市列表:\", cities, \"| 两种读法一致?\", np.allclose(aqi, aqi_alt))\nprint(\"年均 AQI 最低城市:\", cities[annual == annual.min()])",
+        "syntax": "import numpy as np\n# 1. 并列最值：单参数 np.where 拿全部下标，或布尔掩码拿全部名称\nidx_1based = np.where(scores == scores.max())[0] + 1\ncleanest = cities[annual_avg == annual_avg.min()]\n\n# 2. 并列众数：np.unique(..., return_counts=True) 返回两个数组 (唯一值, 次数)\nvals, cnts = np.unique(arr, return_counts=True)\nmodes = vals[cnts == cnts.max()]\n\n# 3. genfromtxt 读混合文件（整表读 str 再切片转数值，不产生 nan）\nraw = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", dtype=str)\ncities = raw[1:, 0]                          # 跳过第 0 行表头，取第 0 列城市名\naqi = raw[1:, 1:].astype(float)              # 数值区域转成 float（或 .astype(int)）新矩阵\n# 备选：直接跳过表头只读数值列\nnums = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", skip_header=1, usecols=range(1, 13))",
+        "example": "# --- 块 1：单参数 np.where 找全部并列最值与 np.unique 找并列众数 ---\nimport numpy as np                                    # 导入 NumPy\n\nrow = np.array([3, 4, 3, 4, 5, 5])                    # 含并列最大值 5 与并列众数 3/4/5 的 1D 数组\nmax_pos = np.where(row == row.max())[0] + 1           # 单参数 np.where 找出全部最大值下标，[0] 取数组再 +1 转 1-based\nvals, cnts = np.unique(row, return_counts=True)       # 返回两个数组：去重后的唯一值 vals 与对应次数 cnts\nmodes = vals[cnts == cnts.max()]                      # 筛选频次等于最大频次的全部并列众数\nprint(\"并列最大值 1-based 位置:\", max_pos)\nprint(\"唯一值:\", vals, \"| 出现次数:\", cnts, \"| 并列众数:\", modes)\n\n# --- 块 2：genfromtxt 读取分号文件 names.txt 并展平统计众数 ---\nraw_names = np.genfromtxt(\"names.txt\", dtype=str, delimiter=\";\")  # 按分号整表读入为 2D 字符串数组\nnames = np.array([s.strip() for s in raw_names.ravel() if s.strip()])  # .ravel() 拍平为 1D 并清理首尾空格\nu, c = np.unique(names, return_counts=True)           # 统计每个名字的出现次数，返回 (名字数组, 频次数组)\nprint(\"raw_names 形状:\", raw_names.shape, \"| 展平后人数:\", len(names))\nprint(\"出现最多的名字:\", u[c == c.max()], \"| 次数:\", c.max())\n\n# --- 块 3：genfromtxt 读取混合文件 CityAQIData.txt 并计算年均 AQI ---\nraw_aqi = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", dtype=str)  # 整表读成字符串，避免表头与城市名变 nan\ncities = raw_aqi[1:, 0]                               # 切片取第 1 行起、第 0 列作为城市名 1D 数组\naqi = raw_aqi[1:, 1:].astype(float)                   # 切片取数值区并 .astype(float) 转为 2D 浮点矩阵\naqi_alt = np.genfromtxt(\"CityAQIData.txt\", delimiter=\",\", skip_header=1, usecols=range(1, 13))  # 备选：直接只读数值列\nannual = aqi.mean(axis=1)                             # axis=1 横着求每座城市全年 12 个月的平均 AQI\ncleanest = cities[annual == annual.min()]             # 用布尔掩码取出年均 AQI 最低的城市（兼容并列）\nprint(\"城市列表:\", cities, \"| 两种读法一致?\", np.allclose(aqi, aqi_alt))\nprint(\"各城年均 AQI:\", np.round(annual, 2), \"| 最低城市:\", cleanest)",
         "walkthrough": [
           {
             "line": "np.where(row == row.max())[0] + 1",
-            "note": "找出所有等于最大值的下标（而非只找第一个），加 1 转为 1-based 编号。"
+            "note": "单参数 np.where 找出所有等于最大值的下标（避免 argmax 漏掉并列项），[0] 取出下标数组后 +1 得 1-based 编号。"
           },
           {
             "line": "vals, cnts = np.unique(row, return_counts=True)",
-            "note": "统计每个唯一值的出现次数，vals[cnts == cnts.max()] 一次拿全所有并列众数。"
+            "note": "一次返回两个一维数组（唯一值 vals、频次 cnts），再用 vals[cnts == cnts.max()] 取出全部并列众数。"
           },
           {
             "line": "raw_names.ravel()",
-            "note": "names.txt 读出为 10x4 二维数组，先用 .ravel() 展平为一维再逐个 .strip()。"
+            "note": "names.txt 读入后是 (10, 4) 二维数组，先用 .ravel() 展平为一维再去除空白并统计众数。"
           },
           {
-            "line": "raw_aqi[1:, 0] 与 raw_aqi[1:, 1:].astype(int)",
-            "note": "按字符串整表读入避免表头和城市名变 nan，切分出城市名和整数矩阵。"
+            "line": "raw_aqi[1:, 0] 与 raw_aqi[1:, 1:].astype(float)",
+            "note": "用 dtype=str 整表读入避免表头和城市名变 nan，切出数值区后调用 .astype(float)（或 .astype(int)）转为新数值矩阵。"
           },
           {
             "line": "np.genfromtxt(..., skip_header=1, usecols=range(1, 13))",
-            "note": "也可跳过第 1 行表头并只读取第 1~12 列数值，与方式 A 结果完全一致。"
+            "note": "也可跳过第 1 行表头并仅读取第 1~12 列数值，与方式 A 得到的矩阵完全一致。"
           }
         ],
         "practice": {
@@ -512,44 +516,44 @@ const WEEKS_PART2 = [
         "title": "读 CSV、Series 与 loc / iloc 选择",
         "concept": [
           {
-            "h": "先 import！DataFrame 和 Series 由什么构成？",
-            "p": "使用前必须写 import pandas as pd。pd.read_csv(\"文件名\") 读出来的整张二维表叫 DataFrame，表里单独拎出来的每一列叫 Series。df[\"列名\"] 取单列，df[[\"列1\", \"列2\"]] 取多列子表；注意 for x in df 默认吐出列名（不是行！）。"
+            "h": "先 import！分清二维表格 DataFrame 与单列 Series",
+            "p": "使用前必须先写 import pandas as pd。pd.read_csv(\"文件名\") 读出来的整张带表头二维表叫 DataFrame；单括号 df[\"age\"] 取出其中一列，类型是一维 Series；双括号 df[[\"name\", \"age\"]] 取出多列子表，类型仍是二维 DataFrame。注意：对 DataFrame 写 for x in df 默认遍历出的是列名，而不是数据行。"
           },
           {
-            "h": "读表后怎么快速看数据？",
-            "p": "df.head(3) 看前 3 行，df.shape 看 (行数, 列数)，len(df) 看总行数，df.info() 看每列类型和缺失数，df.describe() 一键算出计数、均值、最值与四分位数等 8 项统计。"
+            "h": "读表后的常规探查（均返回预览或统计，不改原表）",
+            "p": "df.head(3) 返回前 3 行，df.shape 返回 (行数, 列数)，len(df) 返回总行数，df.info() 打印每列类型与非空计数，df.describe() 或 df[\"列\"].describe() 一次算出 count、mean、std、min、25%、50%、75%、max 八项统计量。"
           },
           {
-            "h": "按行筛选、新增列与 .loc / .iloc",
-            "p": "按条件筛行写 df[df[\"sale\"] >= 45]，新增列直接写 df[\"Revenue\"] = df[\"sale\"] * 25。精确切行列用 .loc[行标签, 列名]（含右端点）或 .iloc[行位置, 列位置]（不含右端点）。"
+            "h": "iloc（整数位置、不含右端点）vs loc（行标签+列名、含右端点），以及筛选与新增列",
+            "p": "精确切行列有两种方式：① df.iloc[行位置, 列位置] 按 0-based 整数下标切片，不含右端点（如 0:2 只取 2 行）；② df.loc[行标签, 列名] 按索引标签与列名选取，包含右端点（如 0:2 取 0、1、2 共 3 行）。按条件筛行写 df[df[\"age\"] >= 13]（返回新表，不改原 df）；写 df[\"新列\"] = ... 则直接在原 df 上新增或覆盖该列。"
           }
         ],
-        "syntax": "import pandas as pd\ndf = pd.read_csv(\"students_info.csv\")\ndf.head(3); df.shape; df.info(); df.describe()\n\ns = df[\"age\"]                          # 一维 Series\nsub = df[[\"name\", \"age\"]]              # 二维 DataFrame\ndf.loc[0:2, [\"name\", \"age\"]]           # 按标签（含 2，共 3 行）\ndf.iloc[0:2, 0:3]                      # 按位置（不含 2，共 2 行）\nolder = df[df[\"age\"] >= 13]            # 布尔行筛选\ndf[\"height_m\"] = df[\"height\"] / 100    # 新增计算列",
-        "example": "import pandas as pd\n\ndf = pd.read_csv(\"students_info.csv\")\nprint(\"表格形状:\", df.shape)\nprint(df.head(3))\nprint(\"\\nage 列统计:\\n\", df[\"age\"].describe())\n\n# Series vs DataFrame\nprint(\"\\ndf['age'] 类型:\", type(df[\"age\"]).__name__, \"| df[['name','age']] 类型:\", type(df[[\"name\", \"age\"]]).__name__)\n\n# loc（含右边界）vs iloc（不含右边界）\nprint(\"\\nloc[0:2, ['name','age']] (3行):\\n\", df.loc[0:2, [\"name\", \"age\"]])\nprint(\"\\niloc[0:2, 0:3] (2行3列):\\n\", df.iloc[0:2, 0:3])\n\n# 布尔筛选与新增列\ndf[\"height_m\"] = df[\"height\"] / 100\nolder = df[df[\"age\"] >= 13]\nprint(\"\\nage >= 13 行数:\", len(older))\nprint(older[[\"name\", \"age\", \"height_m\"]])",
+        "syntax": "import pandas as pd\ndf = pd.read_csv(\"students_info.csv\")   # 读取 CSV 返回 DataFrame\ndf.head(3); df.shape; df.info(); df.describe()\n\ns = df[\"age\"]                           # 单括号 -> 一维 Series\nsub = df[[\"name\", \"age\"]]               # 双括号 -> 二维 DataFrame\ndf.iloc[0:2, 0:3]                       # 按 0-based 整数位置（不含右端点 2 -> 2 行 3 列）\ndf.loc[0:2, [\"name\", \"age\"]]            # 按行标签 + 列名（含右端点 2 -> 3 行 2 列）\nolder = df[df[\"age\"] >= 13]             # 布尔行筛选 -> 返回满足条件的新 DataFrame\ndf[\"height_m\"] = df[\"height\"] / 100     # 原地给 df 新增一列（向量化整列运算）",
+        "example": "# --- 块 1：导入 Pandas、读取 CSV 并查看结构与描述统计 ---\nimport pandas as pd                                   # 使用 Pandas 前必须先导入（约定别名 pd）\n\ndf = pd.read_csv(\"students_info.csv\")                 # 读取内置 CSV 文件，返回二维表格 DataFrame\nprint(\"表格形状 (行, 列):\", df.shape, \"| 总行数:\", len(df))\nprint(df.head(3))                                     # 预览前 3 行（不修改 df）\nprint(\"\\nage 列 describe() 统计:\\n\", df[\"age\"].describe())  # 对单列 Series 计算 8 项描述统计量\n\n# --- 块 2：区分 Series 与 DataFrame，对比 loc 与 iloc ---\ncol_age = df[\"age\"]                                   # 单括号取一列 -> 类型为 Series（1D）\nsub_df = df[[\"name\", \"age\"]]                          # 双括号取多列 -> 类型为 DataFrame（2D）\nprint(\"df['age'] 类型:\", type(col_age).__name__, \"| df[['name','age']] 类型:\", type(sub_df).__name__)\n\nby_loc = df.loc[0:2, [\"name\", \"age\"]]                 # loc 按行标签与列名选：包含右端点 2，共返回 3 行\nby_iloc = df.iloc[0:2, 0:3]                           # iloc 按 0-based 整数位置选：不含右端点，返回 2 行 3 列\nprint(\"\\nloc[0:2, ['name','age']] (含右端点, 3行):\\n\", by_loc)\nprint(\"\\niloc[0:2, 0:3] (不含右端点, 2行3列):\\n\", by_iloc)\n\n# --- 块 3：新增计算列与按条件布尔筛选行 ---\ndf[\"height_m\"] = df[\"height\"] / 100                   # 整列除以 100，在 df 上直接新增列 height_m\nolder = df[df[\"age\"] >= 13]                           # 用布尔条件筛出年龄 >= 13 的行，返回新 DataFrame\nprint(\"age >= 13 的学生人数:\", len(older))\nprint(older[[\"name\", \"age\", \"height_m\"]])             # 只打印关心的 3 列核对结果",
         "walkthrough": [
           {
             "line": "df = pd.read_csv(\"students_info.csv\")",
-            "note": "读取内置课程 CSV 文件为 DataFrame，并用 df.shape 与 df.head(3) 快速检查。"
+            "note": "读取内置 CSV 为二维 DataFrame，再用 df.shape、len(df) 与 df.head(3) 快速检查表结构。"
           },
           {
             "line": "df[\"age\"].describe()",
-            "note": "输出 count、mean、std、min、25%、50%、75%、max 八项统计量（对应期末 Q4 第 2 问）。"
+            "note": "对单列 Series 生成 count、mean、std、min、25%、50%、75%、max 八项统计量。"
           },
           {
-            "line": "df.loc[0:2, [\"name\", \"age\"]]",
-            "note": "按标签选择，包含右端点 2，共返回 3 行与指定两列。"
+            "line": "df[\"age\"] vs df[[\"name\", \"age\"]]",
+            "note": "单括号取出 1D Series，双括号取出 2D DataFrame，二者类型不同。"
           },
           {
-            "line": "df.iloc[0:2, 0:3]",
-            "note": "按整数位置选择，不含右端点，返回前 2 行、前 3 列。"
+            "line": "df.loc[0:2, [\"name\", \"age\"]] vs df.iloc[0:2, 0:3]",
+            "note": "loc 按标签且包含右端点（得 3 行）；iloc 按 0-based 整数位置且不含右端点（得 2 行 3 列）。"
           },
           {
             "line": "df[\"height_m\"] = df[\"height\"] / 100",
-            "note": "整列向量化运算并直接写入新列 height_m。"
+            "note": "整列向量化计算并在原 df 上直接新增 height_m 列。"
           },
           {
             "line": "older = df[df[\"age\"] >= 13]",
-            "note": "用布尔条件筛出年龄 >= 13 的全部行。"
+            "note": "按布尔条件筛选行，返回包含满足条件记录的新 DataFrame，不破坏原表。"
           }
         ],
         "practice": {
@@ -578,44 +582,44 @@ const WEEKS_PART2 = [
         "demo": "pandas",
         "concept": [
           {
-            "h": "先 import！缺失值填补与删除异常行（Q4）",
-            "p": "本节通常同时写 import pandas as pd 和 import numpy as np（因为 np.where/np.select 来自 NumPy）。df[\"列\"].isna().sum() 数空值个数；.fillna(\"Inactive\") 把空值全替换成指定文字；删异常行实质是“只保留正常行”：df = df[df[\"Coins\"] != 99999].copy()。"
+            "h": "导入、缺失值处理（为何写 df = df.dropna() 而非 inplace=True）与 IQR 异常过滤",
+            "p": "本节通常同时写 import pandas as pd 和 import numpy as np（np.where / np.select 来自 NumPy）。df[\"列\"].isna().sum() 统计缺失个数；.fillna(\"Inactive\") 返回填补后的新 Series；删缺失行推荐写 df = df.dropna(subset=[\"列\"]) 重新赋值（Pandas 默认返回新表，显式赋值更安全，可避免 inplace=True 在切片视图上引发链式赋值隐患）。删异常行可用布尔条件 df = df[df[\"Coins\"] != 99999].copy()，或用四分位距 IQR：Q1 = s.quantile(0.25)、Q3 = s.quantile(0.75)、IQR = Q3 - Q1，保留 [Q1 - 1.5*IQR, Q3 + 1.5*IQR] 内的正常行。"
           },
           {
-            "h": "按条件批量造新列 & 字典映射编码",
-            "p": "二选一用 np.where(条件, 真值, 假值)；多分支（类似 if/elif/else）用 np.select(条件列表, 结果列表, default=\"None\")（最严格的条件放首位）；把一列文字按字典一对一翻成数字编码用 df[\"列\"].map({\"Pikacu\": 1, ...})。"
+            "h": "按条件新增列（np.where / np.select）与字典映射（.map）",
+            "p": "二选一用 np.where(条件, 真值, 假值)；多分支分级用 np.select(conds, choices, default=\"None\")（从左到右匹配首个为 True 的条件，最严格条件必须放首位），返回新数组直接赋给新列；把文本类别按字典一对一翻成数字编码用 df[\"列\"].map({\"Pikacu\": 1, ...})（返回新 Series）。"
           },
           {
             "h": "频次统计与 groupby 分组聚合",
-            "p": "df[\"Region\"].value_counts().head(5) 统计各地区出现次数并取前 5；df.groupby(\"分组列\")[\"数值列\"].mean().sort_values(ascending=False) 表示“先按地区分组，再算每组金币均值，最后从高到低排”。"
+            "p": "df[\"Region\"].value_counts().head(5) 统计各地区出现次数并默认降序返回新 Series；df.groupby(\"分组列\")[\"数值列\"].mean() 先按分组列拆组、再对目标数值列求均值（返回新 Series），配 .agg([\"count\", \"mean\"]) 与 .sort_values(..., ascending=False) 可一次汇总多指标并降序排列。"
           }
         ],
-        "syntax": "import numpy as np\nimport pandas as pd\ndf[\"LastBattleDate\"].isna().sum()\ndf[\"LastBattleDate\"] = df[\"LastBattleDate\"].fillna(\"Inactive\")\ndf_clean = df.dropna(subset=[\"LastBattleDate\"])\ndf = df[df[\"Coins\"] != 99999].copy()\n\nconds = [(df[\"ID\"] % 6 == 0) & (df[\"ID\"] % 8 == 0), df[\"ID\"] % 8 == 0, df[\"ID\"] % 6 == 0]\ndf[\"Gift\"] = np.select(conds, [\"Pikacu\", \"Droganite\", \"Lucoria\"], default=\"None\")\ndf[\"GiftCode\"] = df[\"Gift\"].map({\"Pikacu\": 1, \"Droganite\": 2, \"Lucoria\": 3, \"None\": 0})\ndf[\"Tag\"] = df[\"Coins\"].apply(lambda c: \"Rich\" if c >= 500 else \"Normal\")\n\ndf.groupby(\"Region\")[\"Coins\"].agg([\"count\", \"mean\"]).sort_values(\"mean\", ascending=False)",
-        "example": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"ID\": [48, 12, 16, 7, 99],\n    \"Region\": [\"Asia\", \"Asia\", \"EU\", \"EU\", \"US\"],\n    \"Coins\": [500, 300, 400, 200, 99999],\n    \"Battles\": [10, 0, 8, 4, 999],\n    \"Wins\": [7, 0, 6, 1, 999],\n    \"Date\": [\"2024-05\", None, \"2024-06\", None, \"2024-01\"]\n})\n\n# 1) 缺失值统计、dropna 演示与 fillna 填补\nprint(\"Date 缺失数:\", df[\"Date\"].isna().sum(), \"| dropna 后行数:\", len(df.dropna(subset=[\"Date\"])))\ndf[\"Date\"] = df[\"Date\"].fillna(\"Inactive\")\n\n# 2) 删除异常行并安全计算 WinRate\ndf = df[df[\"Coins\"] != 99999].copy()\ndf[\"WinRate\"] = np.where(df[\"Battles\"] == 0, 0, df[\"Wins\"] / df[\"Battles\"].replace(0, 1))\n\n# 3) np.select 多分支 + .map 映射 + .apply 自定义变换\nconds = [(df[\"ID\"] % 6 == 0) & (df[\"ID\"] % 8 == 0), df[\"ID\"] % 8 == 0, df[\"ID\"] % 6 == 0]\ndf[\"Gift\"] = np.select(conds, [\"Pikacu\", \"Droganite\", \"Lucoria\"], default=\"None\")\ndf[\"Code\"] = df[\"Gift\"].map({\"Pikacu\": 1, \"Droganite\": 2, \"Lucoria\": 3, \"None\": 0})\ndf[\"Tier\"] = df[\"Coins\"].apply(lambda c: \"High\" if c >= 400 else \"Low\")\nprint(df)\n\n# 4) groupby 分组聚合与降序排序\nsummary = df.groupby(\"Region\")[\"Coins\"].agg([\"count\", \"mean\"]).sort_values(\"mean\", ascending=False)\nprint(\"\\n按地区汇总:\\n\", summary)",
+        "syntax": "import numpy as np\nimport pandas as pd\n\n# 1. 缺失值：推荐重新赋值而非 inplace=True\ndf[\"Date\"].isna().sum()                               # 统计该列缺失条数\ndf[\"Date\"] = df[\"Date\"].fillna(\"Inactive\")            # 用指定值填补并赋回原列\ndf_no_na = df.dropna(subset=[\"Date\"])                 # 删除 Date 缺失行，返回新 DataFrame\n\n# 2. 异常值剔除（指定值过滤 & IQR 四分位距法）\nQ1, Q3 = df[\"Coins\"].quantile(0.25), df[\"Coins\"].quantile(0.75)\nIQR = Q3 - Q1                                         # 正常上界 Q3 + 1.5*IQR，下界 Q1 - 1.5*IQR\ndf = df[df[\"Coins\"] != 99999].copy()                  # 保留正常行，加 .copy() 防链式赋值警告\n\n# 3. 条件新列、字典映射与分组聚合\nconds = [(df[\"ID\"] % 6 == 0) & (df[\"ID\"] % 8 == 0), df[\"ID\"] % 8 == 0, df[\"ID\"] % 6 == 0]\ndf[\"Gift\"] = np.select(conds, [\"Pikacu\", \"Droganite\", \"Lucoria\"], default=\"None\")\ndf[\"Code\"] = df[\"Gift\"].map({\"Pikacu\": 1, \"Droganite\": 2, \"Lucoria\": 3, \"None\": 0})\ndf.groupby(\"Region\")[\"Coins\"].mean()                  # 按 Region 分组求 Coins 均值\ndf.groupby(\"Region\")[\"Coins\"].agg([\"count\", \"mean\"]).sort_values(\"mean\", ascending=False)",
+        "example": "# --- 块 1：构造表格、统计缺失值并演示 dropna 与 fillna ---\nimport numpy as np                                    # 导入 NumPy（供 np.where / np.select 使用）\nimport pandas as pd                                   # 导入 Pandas\n\ndf = pd.DataFrame({                                   # 构造含缺失值与作弊异常值的玩家示例表\n    \"ID\": [48, 12, 16, 7, 99],\n    \"Region\": [\"Asia\", \"Asia\", \"EU\", \"EU\", \"US\"],\n    \"Coins\": [500, 300, 400, 200, 99999],\n    \"Battles\": [10, 0, 8, 4, 999],\n    \"Wins\": [7, 0, 6, 1, 999],\n    \"Date\": [\"2024-05\", None, \"2024-06\", None, \"2024-01\"]\n})\nna_cnt = df[\"Date\"].isna().sum()                      # 统计 Date 列的缺失条数（True 按 1 累加）\ndf_drop_demo = df.dropna(subset=[\"Date\"])             # 演示 dropna 返回删去缺失行的新表（不修改原 df）\ndf[\"Date\"] = df[\"Date\"].fillna(\"Inactive\")            # 用 \"Inactive\" 填补缺失并显式赋回（不用 inplace=True）\nprint(\"Date 原缺失数:\", na_cnt, \"| 若用 dropna 剩行数:\", len(df_drop_demo))\nprint(\"fillna 后 Date 列:\", df[\"Date\"].tolist())\n\n# --- 块 2：IQR 异常值边界演示、剔除作弊行与安全算胜率 ---\nQ1 = df[\"Coins\"].quantile(0.25)                       # 第 1 四分位数（25% 分位）\nQ3 = df[\"Coins\"].quantile(0.75)                       # 第 3 四分位数（75% 分位）\nIQR = Q3 - Q1                                         # 四分位距 IQR = Q3 - Q1\nupper = Q3 + 1.5 * IQR                                # IQR 规则正常上限（99999 远超此上限）\nprint(f\"Coins 四分位: Q1={Q1}, Q3={Q3}, IQR={IQR}, 上界={upper}\")\n\ndf = df[df[\"Coins\"] != 99999].copy()                  # 过滤掉作弊行，加 .copy() 避免后续新增列触发警告\ndf[\"WinRate\"] = np.where(                             # 三参数 np.where：Battles==0 记 0，否则安全算 Wins/Battles\n    df[\"Battles\"] == 0, 0.0, df[\"Wins\"] / df[\"Battles\"].replace(0, 1)\n)\nprint(\"清洗后行数:\", len(df), \"| WinRate 列:\", df[\"WinRate\"].round(2).tolist())\n\n# --- 块 3：np.select 多分支分级、.map 编码与 .apply 标签 ---\nconds = [                                             # 多条件列表：最严格（同时被 6 和 8 整除）必须排第 1 位\n    (df[\"ID\"] % 6 == 0) & (df[\"ID\"] % 8 == 0),\n    df[\"ID\"] % 8 == 0,\n    df[\"ID\"] % 6 == 0\n]\ndf[\"Gift\"] = np.select(conds, [\"Pikacu\", \"Droganite\", \"Lucoria\"], default=\"None\")  # 按顺序匹配返回新列\ndf[\"Code\"] = df[\"Gift\"].map({\"Pikacu\": 1, \"Droganite\": 2, \"Lucoria\": 3, \"None\": 0}) # .map(字典) 转数字编码\ndf[\"Tier\"] = df[\"Coins\"].apply(lambda c: \"High\" if c >= 400 else \"Low\")            # .apply 逐项打标签\nprint(df[[\"ID\", \"Region\", \"Coins\", \"WinRate\", \"Gift\", \"Code\", \"Tier\"]])\n\n# --- 块 4：groupby 分组聚合与降序排名 ---\nmean_only = df.groupby(\"Region\")[\"Coins\"].mean()      # 单指标：按 Region 分组求 Coins 均值（返回 Series）\nsummary = df.groupby(\"Region\")[\"Coins\"].agg([\"count\", \"mean\"]).sort_values(\"mean\", ascending=False)  # 多指标汇总并按均值降序\nprint(\"各地区平均金币:\\n\", mean_only)\nprint(\"\\n按地区汇总（人数 + 均值降序）:\\n\", summary)",
         "walkthrough": [
           {
-            "line": "df[\"Date\"].isna().sum() 与 df[\"Date\"].fillna(\"Inactive\")",
-            "note": "先统计缺失个数，再用 \"Inactive\" 填补；若要删缺失行则用 dropna(subset=[\"Date\"])。"
+            "line": "df[\"Date\"].isna().sum() 与 df[\"Date\"] = df[\"Date\"].fillna(\"Inactive\")",
+            "note": "先统计缺失条数，再显式赋值填补缺失；删缺失行同样推荐写 df = df.dropna(subset=[\"Date\"]) 而非 inplace=True。"
           },
           {
-            "line": "df = df[df[\"Coins\"] != 99999].copy()",
-            "note": "移除作弊异常行，加 .copy() 避免后续新增列触发 SettingWithCopyWarning。"
+            "line": "Q1, Q3, IQR = ... 与 df = df[df[\"Coins\"] != 99999].copy()",
+            "note": "IQR = Q3 - Q1 用于计算异常值上下界；条件过滤保留正常行并加 .copy() 避免 SettingWithCopyWarning。"
           },
           {
-            "line": "np.where(df[\"Battles\"] == 0, 0, df[\"Wins\"] / df[\"Battles\"].replace(0, 1))",
-            "note": "分母先把 0 临时替换为 1，既避免除零警告，又把 Battles==0 的胜率设为 0。"
+            "line": "np.where(df[\"Battles\"] == 0, 0.0, df[\"Wins\"] / df[\"Battles\"].replace(0, 1))",
+            "note": "分母先把 0 临时换成 1 避免除零警告，同时通过 np.where 把 Battles==0 的胜率置为 0.0。"
           },
           {
             "line": "np.select(conds, [...], default=\"None\")",
-            "note": "按条件顺序匹配第一个为 True 的分支，务必把同时满足 6 和 8 的最严格条件放在首位。"
+            "note": "按顺序匹配第一个为 True 的分支，因此同时满足 6 和 8 的最严格条件必须放在第一位。"
           },
           {
             "line": "df[\"Gift\"].map({...}) 与 df[\"Coins\"].apply(lambda ...)",
-            "note": ".map(dict) 将类别文本映射为数字编码；.apply() 适合按自定义规则逐项转换。"
+            "note": ".map(dict) 按字典把类别文本一一映射为数字编码；.apply() 适合按自定义函数逐项转换。"
           },
           {
-            "line": "df.groupby(\"Region\")[\"Coins\"].agg([\"count\", \"mean\"]).sort_values(\"mean\", ascending=False)",
-            "note": "分组同时求人数与均值，并按均值从高到低排序。"
+            "line": "df.groupby(\"Region\")[\"Coins\"].mean() 与 .agg([\"count\", \"mean\"])",
+            "note": "按 Region 分组后对 Coins 列求均值或多指标聚合，再用 .sort_values(..., ascending=False) 降序排列。"
           }
         ],
         "practice": {
@@ -650,40 +654,40 @@ const WEEKS_PART2 = [
         "title": "五大常用图表与多线/子图",
         "concept": [
           {
-            "h": "先 import！五大常用图表各自吃什么输入？",
-            "p": "使用前必须写 import matplotlib.pyplot as plt。① 折线 plt.plot(x列表, y列表) 看趋势；② 柱状 plt.bar(分类列表, 数值列表) 比高低；③ 直方图 plt.hist(一列数字, bins=柱子数) 看分布；④ 散点 plt.scatter(x, y) 看相关性；⑤ 饼图 plt.pie(数值, labels=标签, autopct=\"%.1f%%\") 看占比（百分号要写双 %%）。"
+            "h": "先 import！五大常用图表各自适用于什么场景与输入？",
+            "p": "画图前必须写 import matplotlib.pyplot as plt（需要读 CSV 时再写 import pandas as pd）。五类图表的典型场景与输入：① 柱状图 plt.bar(分类列表, 数值列表)：比较不同类别的大小高低；② 折线图 plt.plot(x列表, y列表, marker=\"o\", label=...)：展示随时间或顺序的变化趋势；③ 饼图 plt.pie(数值, labels=标签, autopct=\"%.1f%%\")：展示各部分占比（百分号需写双 %%）；④ 直方图 plt.hist(一列数字, bins=柱子数)：观察单个数值变量的频次分布；⑤ 散点图 plt.scatter(x, y)：观察两个数值变量之间的相关性。"
           },
           {
-            "h": "标准画图 4 步（开画布 → 画图 → 加标签 → 显示）",
-            "p": "① plt.figure(figsize=(6, 4)) 定画布大小；② 调用 bar/plot 等画图（多条线给每条传 label=...）；③ 配 plt.title / xlabel / ylabel / legend()；④ 末尾调用 plt.show() 显示。"
+            "h": "标准单图 5 步（figure → 绘图 → title/xlabel/ylabel → legend → show）",
+            "p": "所有 plt.xxx() 函数都作用于当前活跃的画布（Figure）与坐标系（Axes），直接把图形元素叠加在画布上：① plt.figure(figsize=(宽, 高)) 开新画布；② 调用 bar / plot / pie / hist / scatter 绘图；③ 用 plt.title()、plt.xlabel()、plt.ylabel() 加标题与轴标签；④ 若绘图时传了 label=...，调用 plt.legend() 显示图例；⑤ 末尾调用 plt.show() 渲染显示。"
           },
           {
-            "h": "一页画多图：plt.subplots(行, 列)",
-            "p": "写 fig, axes = plt.subplots(1, 2) 会建出 1 行 2 列两块小画布：左图操作 axes[0]，右图操作 axes[1]（方法名改写 axes[0].bar(...) 和 axes[0].set_title(...)），最后加 plt.tight_layout() 防文字重叠。"
+            "h": "并排子图 fig, axes = plt.subplots(1, 2) 与 axes[i].set_title(...)",
+            "p": "写 fig, axes = plt.subplots(1, 2, figsize=(10, 4)) 会返回整张画布 fig 和子图数组 axes（1 行 2 列时，左图是 axes[0]，右图是 axes[1]）。操作子图时，把绘图与标签方法都挂到对应的 axes[i] 对象上：绘图写 axes[0].bar(...) / axes[1].pie(...)，标题与轴名注意多了 set_ 前缀——axes[i].set_title(...)、axes[i].set_xlabel(...)、axes[i].set_ylabel(...)；最后调用 plt.tight_layout() 防文字重叠再 plt.show()。"
           }
         ],
-        "syntax": "import matplotlib.pyplot as plt\n\n# 单图 + 常用五大图表\nplt.figure(figsize=(7, 4))\nplt.plot(x, y, marker=\"o\", label=\"Series A\")  # 折线图\nplt.bar(cats, counts)                        # 柱状图\nplt.hist(values, bins=15)                    # 直方图\nplt.scatter(x, y)                            # 散点图\nplt.pie(sizes, labels=cats, autopct=\"%.1f%%\")# 饼图\nplt.title(\"Title\"); plt.xlabel(\"X\"); plt.ylabel(\"Y\")\nplt.legend(); plt.grid(True); plt.show()\n\n# 1 行 2 列子图\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\naxes[0].plot(x, y); axes[0].set_title(\"Left\")\naxes[1].bar(cats, counts); axes[1].set_title(\"Right\")\nplt.tight_layout()\nplt.show()",
-        "example": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"GDP.csv\")\n\n# 创建 1 行 2 列子图：左图多线趋势，右图 2007 年柱状对比\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\n\nfor col in [\"Asia\", \"Korea\", \"China\"]:\n    axes[0].plot(df[\"Year\"], df[col], marker=\"o\", label=col)\naxes[0].set_title(\"GDP Trend (1952-2007)\")\naxes[0].set_xlabel(\"Year\")\naxes[0].set_ylabel(\"GDP\")\naxes[0].legend()\naxes[0].grid(True)\n\nlatest = df[df[\"Year\"] == 2007].iloc[0]\ncountries = [\"Korea\", \"HK\", \"India\", \"Japan\", \"China\"]\naxes[1].bar(countries, [latest[c] for c in countries])\naxes[1].set_title(\"GDP in 2007\")\naxes[1].set_xlabel(\"Country/Region\")\naxes[1].set_ylabel(\"GDP\")\n\nplt.tight_layout()\nplt.show()",
+        "syntax": "import matplotlib.pyplot as plt\n\n# 标准 5 步单图（figure -> 绘图 -> title/xlabel/ylabel -> legend -> show）\nplt.figure(figsize=(7, 4))\nplt.plot(x, y, marker=\"o\", label=\"Series A\")   # 折线图：看趋势\nplt.bar(cats, counts)                         # 柱状图：比各类别高低\nplt.pie(sizes, labels=cats, autopct=\"%.1f%%\") # 饼图：看各部分占比（双 %%）\nplt.hist(values, bins=15)                     # 直方图：看单列数值分布\nplt.scatter(x, y)                             # 散点图：看两列数值相关性\nplt.title(\"Title\"); plt.xlabel(\"X\"); plt.ylabel(\"Y\")\nplt.legend(); plt.grid(True); plt.show()\n\n# 1 行 2 列并排子图：每个子图是独立的 Axes 对象（标题/轴名用 set_ 前缀）\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\naxes[0].bar(cats, counts); axes[0].set_title(\"Left\")\naxes[1].pie(sizes, labels=cats, autopct=\"%.1f%%\"); axes[1].set_title(\"Right\")\nplt.tight_layout()\nplt.show()",
+        "example": "# --- 块 1：读取 GDP.csv 并绘制 2007 年柱状图（标准 5 步） ---\nimport pandas as pd                                   # 导入 Pandas 读取 CSV 数据\nimport matplotlib.pyplot as plt                       # 导入 Matplotlib 绘图模块（约定别名 plt）\n\ndf = pd.read_csv(\"GDP.csv\")                           # 读取内置课程数据 GDP.csv\nlatest = df[df[\"Year\"] == 2007].iloc[0]               # 筛选 2007 年那一行（返回 Series）\ncountries = [\"Korea\", \"HK\", \"India\", \"Japan\", \"China\"]  # 准备横轴类别列表\nvals_2007 = [latest[c] for c in countries]            # 提取对应 5 个经济体的 2007 年 GDP 数值\n\nplt.figure(figsize=(6, 3.6))                          # 第 1 步：新建画布并设定尺寸 (宽, 高)\nplt.bar(countries, vals_2007, label=\"2007 GDP\")       # 第 2 步：绘制柱状图并附带图例标签\nplt.title(\"GDP Comparison in 2007\")                   # 第 3 步：设置标题与横纵轴标签\nplt.xlabel(\"Country/Region\")\nplt.ylabel(\"GDP\")\nplt.legend()                                          # 第 4 步：显示图例\nplt.show()                                            # 第 5 步：渲染输出（图表直接呈现在本块下方）\n\n# --- 块 2：绘制多条折线图（时间趋势 + marker + legend） ---\nplt.figure(figsize=(6.5, 3.6))                        # 开一块独立的新画布\nfor col in [\"Asia\", \"Korea\", \"China\"]:                # 循环在同一张坐标系中画 3 条折线\n    plt.plot(df[\"Year\"], df[col], marker=\"o\", label=col)  # marker=\"o\" 标数据点，label 供 legend() 识别\nplt.title(\"GDP Trend (1952-2007)\")                    # 设置主标题\nplt.xlabel(\"Year\")                                    # 设置横轴名称\nplt.ylabel(\"GDP\")                                     # 设置纵轴名称\nplt.legend()                                          # 自动把 3 条线的 label 汇总成图例\nplt.grid(True)                                        # 开启网格线方便读数\nplt.show()                                            # 渲染多折线图\n\n# --- 块 3：使用 plt.subplots(1, 2) 绘制并排双子图（柱状图 + 饼图） ---\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))       # 建 1 行 2 列子图：axes[0] 为左图，axes[1] 为右图\n\naxes[0].bar(countries, vals_2007)                     # 左子图：对 axes[0] 调用 .bar() 画柱状图\naxes[0].set_title(\"2007 GDP Bar\")                     # 子图标题必须用 set_title()\naxes[0].set_xlabel(\"Country/Region\")                  # 子图横轴用 set_xlabel()\naxes[0].set_ylabel(\"GDP\")                             # 子图纵轴用 set_ylabel()\n\naxes[1].pie(vals_2007, labels=countries, autopct=\"%.1f%%\")  # 右子图：画饼图并显示 1 位小数百分比（双 %%）\naxes[1].set_title(\"2007 GDP Share\")                   # 右子图标题\n\nplt.tight_layout()                                    # 自动调整左右子图间距，避免文字重叠\nplt.show()                                            # 一次性显示整张 1x2 组合画布",
         "walkthrough": [
           {
+            "line": "plt.figure(...) -> plt.bar(...) -> plt.title/xlabel/ylabel -> plt.legend() -> plt.show()",
+            "note": "块 1 演示标准 5 步单图流程：开画布、绘图、加标题与轴名、显示图例、渲染输出。"
+          },
+          {
+            "line": "for col in [\"Asia\", \"Korea\", \"China\"]: plt.plot(..., marker=\"o\", label=col)",
+            "note": "块 2 在同一画布循环绘制 3 条带圆点标记的折线，每条线传 label=... 再由 plt.legend() 生成图例。"
+          },
+          {
             "line": "fig, axes = plt.subplots(1, 2, figsize=(10, 4))",
-            "note": "创建 1 行 2 列子图网格，axes[0] 为左图，axes[1] 为右图。"
+            "note": "块 3 创建 1 行 2 列并排子图，返回画布 fig 与包含两个子图对象的数组 axes（axes[0] 左、axes[1] 右）。"
           },
           {
-            "line": "axes[0].plot(df[\"Year\"], df[col], marker=\"o\", label=col)",
-            "note": "在同一子图中循环画出三条带圆点标记与图例标签的折线。"
-          },
-          {
-            "line": "axes[0].set_title(...) / axes[0].legend() / axes[0].grid(True)",
-            "note": "子图对象设置标题和坐标轴用 set_title/set_xlabel/set_ylabel，再开启图例和网格。"
-          },
-          {
-            "line": "axes[1].bar(countries, [latest[c] for c in countries])",
-            "note": "在右子图绘制 2007 年各经济体 GDP 柱状图。"
+            "line": "axes[0].set_title(...) 与 axes[1].pie(..., autopct=\"%.1f%%\")",
+            "note": "子图对象设置标题和坐标轴需加 set_ 前缀；饼图百分比格式字符串里百分号需写成双 %%。"
           },
           {
             "line": "plt.tight_layout(); plt.show()",
-            "note": "自动调整子图间距避免标签遮挡，再调用 plt.show() 渲染输出。"
+            "note": "绘制多子图时加 plt.tight_layout() 自动留白防重叠，最后调用 plt.show() 展示。"
           }
         ],
         "practice": {
@@ -718,40 +722,36 @@ const WEEKS_PART2 = [
         "title": "预处理、模型选型与 fit/predict 四步",
         "concept": [
           {
-            "h": "sklearn 工具分别从哪个子模块 import？",
-            "p": "scikit-learn 按功能拆成了不同子模块，必须按模块导入：① model_selection 放 train_test_split（切分训练/测试集）；② preprocessing 放 StandardScaler（特征标准化）；③ linear_model / neighbors 放具体模型；④ metrics 放 accuracy_score / r2_score（算成绩）。文字特征先用 pandas 的 pd.get_dummies(..., dtype=int) 转成 0/1。"
+            "h": "按子模块精准 import，并分清特征表 X（2D）与目标列 y（1D）",
+            "p": "scikit-learn 按功能拆分子模块，必须分别显式导入：① from sklearn.model_selection import train_test_split；② from sklearn.preprocessing import StandardScaler, LabelEncoder；③ from sklearn.linear_model import LinearRegression, LogisticRegression；④ from sklearn.neighbors import KNeighborsClassifier；⑤ from sklearn.metrics import accuracy_score, mean_squared_error, r2_score。建模输入约定：X 必须是二维特征矩阵（形状 (样本数, 特征数)，即使只有 1 个特征也要写成二维如 [[1], [2]] 或 df[[\"col\"]]）；y 是一维目标答案列（形状 (样本数,)）。"
           },
           {
-            "h": "为什么测试集只能 .transform() 不能 .fit_transform()？",
-            "p": "StandardScaler 会计算均值和标准差把不同量纲的特征拉齐。只能用训练集算统计量并转换：fit_transform(X_train)；测试集代表“未见过的新考题”，只能拿训练集的尺子做 transform(X_test)，防止数据泄露。"
+            "h": "文本编码（get_dummies / LabelEncoder）、数据切分与防泄露标准化",
+            "p": "① 特征里的文本类别用 pd.get_dummies(df[[\"Dept\"]], dtype=int) 转成 0/1 多列；目标标签或单列分类文本可用 LabelEncoder().fit_transform(col) 转成整数编号 0, 1, 2...；② train_test_split(X, y, test_size=0.25, random_state=42) 返回 4 份新数组 (X_train, X_test, y_train, y_test)；③ StandardScaler() 做量纲标准化时，训练集用 scaler.fit_transform(X_train)（学习均值/标准差并转换），测试集只能用 scaler.transform(X_test)（沿用训练集的尺子，防止数据泄露）。"
           },
           {
-            "h": "万能建模 3 步：建模型 → fit 训练 → predict 预测",
-            "p": "预测连续数字用 LinearRegression（看 MSE / R²）；预测分类标签用 LogisticRegression 或 KNeighborsClassifier（看 accuracy_score）。统一套路：model.fit(X_train, y_train) 学规律 → y_pred = model.predict(X_test) 答题 → 用 metrics 对答案。"
+            "h": "统一 .fit() -> .predict() 建模接口，以及分类 vs 回归指标",
+            "p": "所有 sklearn 模型都遵循三步：建模型对象 → model.fit(X_train, y_train)（原地学习参数）→ y_pred = model.predict(X_test)（返回预测结果 1D 数组）。评估指标分两类：① 回归任务（LinearRegression 预测连续数值）：看 MSE = mean_squared_error(y_test, y_pred)、RMSE = np.sqrt(MSE)（越小越好）与 R2 = r2_score(y_test, y_pred)（越接近 1 越好）；② 分类任务（LogisticRegression / KNeighborsClassifier 预测离散标签）：看准确率 accuracy_score(y_test, y_pred)（范围 0~1，越高越好）。"
           }
         ],
-        "syntax": "from sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score, mean_squared_error, r2_score\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)\nscaler = StandardScaler()\nX_tr_s = scaler.fit_transform(X_tr)   # 训练集 fit_transform\nX_te_s = scaler.transform(X_te)       # 测试集只用 transform！\n\nclf = LogisticRegression()            # 或 KNeighborsClassifier(n_neighbors=3)\nclf.fit(X_tr_s, y_tr)\nacc = accuracy_score(y_te, clf.predict(X_te_s))",
-        "example": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score, mean_squared_error, r2_score\n\n# 1) 类别特征 One-Hot 编码\ndf_cat = pd.DataFrame({\"Dept\": [\"IT\", \"HR\", \"IT\", \"Sales\"]})\nprint(\"One-Hot 编码:\\n\", pd.get_dummies(df_cat[[\"Dept\"]], dtype=int))\n\n# 2) 回归任务：LinearRegression + MSE / R2\nX_reg = np.array([[1], [2], [3], [4], [5], [6], [7], [8]])\ny_reg = np.array([2.1, 3.9, 6.2, 8.0, 10.1, 11.8, 14.1, 16.0])\nXr_tr, Xr_te, yr_tr, yr_te = train_test_split(X_reg, y_reg, test_size=0.25, random_state=42)\nreg = LinearRegression().fit(Xr_tr, yr_tr)\nyr_pred = reg.predict(Xr_te)\nprint(f\"\\n回归 MSE = {mean_squared_error(yr_te, yr_pred):.4f}, R2 = {r2_score(yr_te, yr_pred):.4f}\")\n\n# 3) 分类任务：StandardScaler + LogisticRegression / KNN + Accuracy\nX_clf = np.array([\n    [1, 40], [2, 45], [2, 50], [3, 55], [3, 48], [4, 52],\n    [6, 80], [7, 85], [8, 90], [8, 88], [9, 95], [10, 92]\n])\ny_clf = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])\nXc_tr, Xc_te, yc_tr, yc_te = train_test_split(X_clf, y_clf, test_size=0.25, random_state=42)\n\nscaler = StandardScaler()\nXc_tr_s = scaler.fit_transform(Xc_tr)\nXc_te_s = scaler.transform(Xc_te)\n\nlog_clf = LogisticRegression().fit(Xc_tr_s, yc_tr)\nknn_clf = KNeighborsClassifier(n_neighbors=3).fit(Xc_tr_s, yc_tr)\nprint(\"Logistic Accuracy:\", accuracy_score(yc_te, log_clf.predict(Xc_te_s)))\nprint(\"KNN Accuracy:\", accuracy_score(yc_te, knn_clf.predict(Xc_te_s)))",
+        "syntax": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler, LabelEncoder\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score, mean_squared_error, r2_score\n\n# 1. 编码：特征常用 One-Hot，单列标签可用 LabelEncoder\nX_oh = pd.get_dummies(df[[\"Dept\"]], dtype=int)\ny_num = LabelEncoder().fit_transform(df[\"Level\"])   # 文本标签 -> 0, 1, 2...\n\n# 2. 切分与防泄露标准化（X 为 2D 特征矩阵，y 为 1D 目标列）\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)\nscaler = StandardScaler()\nX_tr_s = scaler.fit_transform(X_tr)                 # 训练集：fit + transform\nX_te_s = scaler.transform(X_te)                     # 测试集：只 transform！\n\n# 3. 统一 fit -> predict 与两类指标\nreg = LinearRegression().fit(X_tr, y_tr)\ny_hat = reg.predict(X_te)\nrmse = np.sqrt(mean_squared_error(y_te, y_hat)); r2 = r2_score(y_te, y_hat)\n\nclf = LogisticRegression().fit(X_tr_s, y_tr)        # 或 KNeighborsClassifier(n_neighbors=3)\nacc = accuracy_score(y_te, clf.predict(X_te_s))     # 分类准确率",
+        "example": "# --- 块 1：导入各子模块，演示 One-Hot 与 LabelEncoder 编码 ---\nimport numpy as np                                              # 数值计算（如 np.sqrt 求 RMSE）\nimport pandas as pd                                             # 表格与 pd.get_dummies\nfrom sklearn.model_selection import train_test_split            # 划分训练集与测试集\nfrom sklearn.preprocessing import StandardScaler, LabelEncoder  # 标准化器与标签编码器\nfrom sklearn.linear_model import LinearRegression, LogisticRegression  # 线性回归与逻辑回归\nfrom sklearn.neighbors import KNeighborsClassifier               # K 近邻分类器\nfrom sklearn.metrics import accuracy_score, mean_squared_error, r2_score  # 分类与回归评估指标\n\ndf_cat = pd.DataFrame({                                         # 含文本特征与文本标签的示例表\n    \"Dept\": [\"IT\", \"HR\", \"IT\", \"Sales\"],\n    \"Level\": [\"Low\", \"Mid\", \"High\", \"Mid\"]\n})\nX_oh = pd.get_dummies(df_cat[[\"Dept\"]], dtype=int)              # 特征列 One-Hot 编码为 0/1 整数列\nle = LabelEncoder()                                             # 创建标签编码器对象\ny_enc = le.fit_transform(df_cat[\"Level\"])                       # 将单列文本标签转为整数 0, 1, 2\nprint(\"One-Hot 特征矩阵:\\n\", X_oh)\nprint(\"LabelEncoder 编码结果:\", y_enc, \"| 类别顺序:\", list(le.classes_))\n\n# --- 块 2：回归任务（LinearRegression + MSE / RMSE / R2） ---\nX_reg = np.array([[1], [2], [3], [4], [5], [6], [7], [8]])      # X 必须是 2D 特征矩阵，形状 (8, 1)\ny_reg = np.array([2.1, 3.9, 6.2, 8.0, 10.1, 11.8, 14.1, 16.0])  # y 是 1D 连续目标值，形状 (8,)\nXr_tr, Xr_te, yr_tr, yr_te = train_test_split(                  # 按 75%/25% 切分，固定随机种子\n    X_reg, y_reg, test_size=0.25, random_state=42\n)\nreg = LinearRegression()                                        # 创建线性回归模型对象\nreg.fit(Xr_tr, yr_tr)                                           # 在训练集上拟合直线参数（原地更新模型）\nyr_pred = reg.predict(Xr_te)                                    # 对测试集特征做预测，返回 1D 预测数组\nmse = mean_squared_error(yr_te, yr_pred)                        # 均方误差 MSE（越小越好）\nrmse = np.sqrt(mse)                                             # 均方根误差 RMSE（与 y 同量纲，越小越好）\nr2 = r2_score(yr_te, yr_pred)                                   # 决定系数 R2（越接近 1 拟合越好）\nprint(f\"回归评估 -> MSE={mse:.4f}, RMSE={rmse:.4f}, R2={r2:.4f}\")\n\n# --- 块 3：分类数据准备（切分训练/测试集 + StandardScaler 标准化） ---\nX_clf = np.array([                                              # 2D 特征矩阵 (12, 2)：学习时长与出勤率量纲不同\n    [1, 40], [2, 45], [2, 50], [3, 55], [3, 48], [4, 52],\n    [6, 80], [7, 85], [8, 90], [8, 88], [9, 95], [10, 92]\n])\ny_clf = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])          # 1D 二分类标签 (12,)：0=未通过，1=通过\nXc_tr, Xc_te, yc_tr, yc_te = train_test_split(                  # 切分 9 条训练、3 条测试\n    X_clf, y_clf, test_size=0.25, random_state=42\n)\nscaler = StandardScaler()                                       # 创建标准化器\nXc_tr_s = scaler.fit_transform(Xc_tr)                           # 训练集：学习均值与标准差并转换\nXc_te_s = scaler.transform(Xc_te)                               # 测试集：只用训练集参数转换，防数据泄露\nprint(\"训练集形状:\", Xc_tr_s.shape, \"| 测试集形状:\", Xc_te_s.shape)\nprint(\"标准化后前 2 行特征:\\n\", np.round(Xc_tr_s[:2], 2))\n\n# --- 块 4：训练 LogisticRegression 与 KNN，并对比分类准确率 ---\nlog_clf = LogisticRegression()                                  # 创建逻辑回归分类器\nlog_clf.fit(Xc_tr_s, yc_tr)                                     # 在标准化训练集上拟合\nlog_pred = log_clf.predict(Xc_te_s)                             # 预测测试集类别\n\nknn_clf = KNeighborsClassifier(n_neighbors=3)                   # 创建 K=3 近邻分类器\nknn_clf.fit(Xc_tr_s, yc_tr)                                     # 统一接口：同样是 .fit(X_train, y_train)\nknn_pred = knn_clf.predict(Xc_te_s)                             # 统一接口：同样是 .predict(X_test)\n\nprint(\"测试集真实标签:\", yc_te.tolist())\nprint(\"Logistic Accuracy:\", accuracy_score(yc_te, log_pred), \"| 预测:\", log_pred.tolist())\nprint(\"KNN (k=3) Accuracy:\", accuracy_score(yc_te, knn_pred), \"| 预测:\", knn_pred.tolist())",
         "walkthrough": [
           {
-            "line": "pd.get_dummies(df_cat[[\"Dept\"]], dtype=int)",
-            "note": "将文本类别列转为 0/1 数值列，供机器学习模型读取。"
+            "line": "pd.get_dummies(df_cat[[\"Dept\"]], dtype=int) 与 LabelEncoder().fit_transform(...)",
+            "note": "块 1 对比两种编码：特征列常用 One-Hot 转 0/1 多列，单列标签可用 LabelEncoder 转 0, 1, 2 整数编码。"
           },
           {
-            "line": "train_test_split(X_reg, y_reg, test_size=0.25, random_state=42)",
-            "note": "按 75%/25% 切分训练集和测试集，固定 random_state 保证结果可复现。"
-          },
-          {
-            "line": "mean_squared_error(yr_te, yr_pred) 与 r2_score(yr_te, yr_pred)",
-            "note": "评估线性回归误差（MSE 接近 0）与解释力（R² 接近 1）。"
+            "line": "X_reg (8, 1) vs y_reg (8,) 与 LinearRegression().fit / predict",
+            "note": "块 2 明确 X 必须是二维特征矩阵、y 是一维目标列，并演示回归模型的 fit/predict 与 MSE/RMSE/R2 指标。"
           },
           {
             "line": "Xc_tr_s = scaler.fit_transform(Xc_tr); Xc_te_s = scaler.transform(Xc_te)",
-            "note": "标准化严格遵循训练集 fit_transform、测试集仅 transform，防止测试集信息泄露。"
+            "note": "块 3 切分分类数据并做标准化：严格遵守训练集 fit_transform、测试集仅 transform，避免数据泄露。"
           },
           {
             "line": "LogisticRegression().fit(...) 与 KNeighborsClassifier(n_neighbors=3).fit(...)",
-            "note": "两种常见分类器遵循相同的 fit / predict 接口，并用 accuracy_score 评估测试集准确率。"
+            "note": "块 4 演示所有分类模型统一的 fit / predict 接口，并用 accuracy_score 评估测试集分类准确率。"
           }
         ],
         "practice": {
