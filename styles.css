@@ -1548,8 +1548,13 @@ body.dark-mode .jp-cell-del:hover { background: #6E2228; color: #FFD6D6; border-
 .doc-title-bar h1 { font-size: calc(19px * var(--fs, 1)); }
 .doc-kicker { font-size: calc(12.5px * var(--fs, 1)); }
 .doc-sec-h { font-size: calc(14px * var(--fs, 1)); }
-.concept-box strong { font-size: calc(13.8px * var(--fs, 1)); }
-.concept-box p { font-size: calc(13.5px * var(--fs, 1)); }
+.concept-box strong,
+.concept-title { font-size: calc(13.8px * var(--fs, 1)); }
+.concept-tag { font-size: calc(11.5px * var(--fs, 1)); }
+.concept-box p,
+.concept-ul li { font-size: calc(13.5px * var(--fs, 1)); }
+.concept-ul li::before { font-size: calc(11.5px * var(--fs, 1)); }
+.jp-cell-run, .jp-cell-del { font-size: calc(11.5px * var(--fs, 1)); }
 .code-paper { font-size: calc(13.5px * var(--fs, 1)); }
 .walk-table { font-size: calc(13.5px * var(--fs, 1)); }
 .task-sticky-h { font-size: calc(14px * var(--fs, 1)); }
