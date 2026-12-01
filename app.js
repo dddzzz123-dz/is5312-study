@@ -362,6 +362,37 @@ function renderSyllabusTree() {
   }).join("");
 }
 
+function formatConceptLine(raw) {
+  let html = escapeHtml(String(raw || "").trim().replace(/^[•·\-]\s*/, ""));
+  // Format inline backtick code spans
+  html = html.replace(/`([^`]+)`/g, '<code class="ck-code">$1</code>');
+  // Highlight leading short structured label (e.g., 导入： / 对象： / 返回： / 机制： / 注意：)
+  html = html.replace(/^([^：<>]{1,8}：)/, '<span class="ck-lbl">$1</span>');
+  return html;
+}
+
+function renderConceptBody(pText) {
+  const lines = String(pText || "").split("\n").map(s => s.trim()).filter(Boolean);
+  if (lines.length <= 1) {
+    return `<p>${formatConceptLine(lines[0] || "")}</p>`;
+  }
+  return `<ul class="concept-ul">${lines.map(ln => `<li>${formatConceptLine(ln)}</li>`).join("")}</ul>`;
+}
+
+function conceptTagClass(tag) {
+  const t = String(tag || "");
+  if (/^(import|from)\s|sklearn|numpy|pandas|matplotlib|functools/i.test(t)) return "import";
+  if (/内置|语法/.test(t)) return "builtin";
+  return "meta";
+}
+
+function renderConceptCard(c) {
+  const tagHtml = c.tag
+    ? `<span class="concept-tag ${conceptTagClass(c.tag)}">${escapeHtml(c.tag)}</span>`
+    : "";
+  return `<div class="concept-box"><div class="concept-hdr"><span class="concept-title">■ ${escapeHtml(c.h)}</span>${tagHtml}</div>${renderConceptBody(c.p)}</div>`;
+}
+
 function renderLearnDoc(preserveScroll = false) {
   const all = flatLessons();
   const idx = all.findIndex(l => l.id === activeLessonId);
@@ -397,7 +428,7 @@ function renderLearnDoc(preserveScroll = false) {
 
     <div class="doc-sec-h"><span>一、核心概念与语法</span></div>
     <div class="concept-list">
-      ${les.concept.map(c => `<div class="concept-box"><strong>■ ${escapeHtml(c.h)}</strong><p>${escapeHtml(c.p)}</p></div>`).join("")}
+      ${les.concept.map(renderConceptCard).join("")}
     </div>
     <div class="code-paper">${escapeHtml(les.syntax)}</div>
 
