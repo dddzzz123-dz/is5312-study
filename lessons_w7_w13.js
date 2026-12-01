@@ -51,11 +51,11 @@ const WEEKS_PART2 = [
           }
         ],
         "practice": {
-          "prompt": "定义 l1 = [11, 22, 33] 和 l2 = [1, 3, 5]，用 zip() 创建字典 mapped（l2 作键、l1 作值），再用 filter() 与 lambda 从 l1 中筛出大于 15 的数存入列表 big，最后打印。",
+          "prompt": "定义两个列表 l1 = [11, 22, 33] 和 l2 = [1, 3, 5]，用 zip() 创建字典 mapped（l2 作键、l1 作值），再用 filter() 与 lambda 从 l1 中筛出大于 15 的数存入列表 big，最后打印。",
           "starter": "# Write your complete code below (define l1 & l2, create mapped & big, and print)\n",
           "solution": "# Step 1: Define the two lists\nl1 = [11, 22, 33]\nl2 = [1, 3, 5]\n\n# Step 2: Pair l2 (keys) with l1 (values) into dictionary mapped\npairs = zip(l2, l1)\nmapped = dict(pairs)\n\n# Step 3: Filter elements greater than 15 from l1\nfiltered = filter(lambda x: x > 15, l1)\nbig = list(filtered)\n\n# Step 4: Print results\nprint(mapped, big)",
           "testCode": "_exp_m = {1: 11, 3: 22, 5: 33}\n_ok_m = (\"mapped\" in _ns and _ns[\"mapped\"] == _exp_m) or any(v == _exp_m for v in _ns.values())\n_ok_b = (\"big\" in _ns and _ns[\"big\"] == [22, 33]) or any(v == [22, 33] for v in _ns.values())\nassert _ok_m, f\"zip 字典应为 {_exp_m}，当前 mapped={_ns.get('mapped')!r}\"\nassert _ok_b, f\"filter 列表应为 [22, 33]，当前 big={_ns.get('big')!r}\"\nif \"mapped\" not in _ns or \"big\" not in _ns:\n    _notes.append(\"zip 与 filter 结果都正确！考试时建议按要求命名为 mapped 和 big。\")",
-          "enPrompt": "Define l1 = [11, 22, 33] and l2 = [1, 3, 5]. Use zip() to build dictionary mapped (keys from l2, values from l1), and use filter() with lambda to keep elements > 15 from l1 as list big. Print mapped and big.",
+          "enPrompt": "Define two lists l1 = [11, 22, 33] and l2 = [1, 3, 5]. Use zip() to build dictionary mapped (keys from l2, values from l1), and use filter() with lambda to keep elements > 15 from l1 as list big. Print mapped and big.",
           "hint": "zip() 和 filter() 返回迭代器，记得分别用 dict() 和 list() 转换。"
         },
         "extraPractices": [
@@ -108,11 +108,11 @@ const WEEKS_PART2 = [
           }
         ],
         "practice": {
-          "prompt": "定义 products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]，用 sorted() 配合 key=lambda 按价格升序存入 cheap_first、降序存入 exp_first，最后打印。",
+          "prompt": "定义包含元组的列表 products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]，用 sorted() 配合 key=lambda 按价格升序存入 cheap_first、降序存入 exp_first，最后打印。",
           "starter": "# Write your complete code below (define products, sort into cheap_first & exp_first, and print)\n",
           "solution": "# Step 1: Define product tuples (name, price)\nproducts = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]\n\n# Step 2: Sort by price ascending\ncheap_first = sorted(products, key=lambda x: x[1])\n\n# Step 3: Sort by price descending\nexp_first = sorted(products, key=lambda x: x[1], reverse=True)\n\n# Step 4: Print both lists\nprint(cheap_first)\nprint(exp_first)",
           "testCode": "_exp_c = [(\"B\", 14.5), (\"A\", 29.9), (\"C\", 45.0)]\n_exp_e = [(\"C\", 45.0), (\"A\", 29.9), (\"B\", 14.5)]\n_ok_c = (\"cheap_first\" in _ns and _ns[\"cheap_first\"] == _exp_c) or any(v == _exp_c for v in _ns.values())\n_ok_e = (\"exp_first\" in _ns and _ns[\"exp_first\"] == _exp_e) or any(v == _exp_e for v in _ns.values())\nassert _ok_c, f\"升序结果应为 {_exp_c}，当前 cheap_first={_ns.get('cheap_first')!r}\"\nassert _ok_e, f\"降序结果应为 {_exp_e}，当前 exp_first={_ns.get('exp_first')!r}\"\nif \"cheap_first\" not in _ns or \"exp_first\" not in _ns:\n    _notes.append(\"升序与降序排序均正确！考试时建议按题干命名为 cheap_first 和 exp_first。\")",
-          "enPrompt": "Define products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]. Use sorted() with key=lambda to sort by price ascending into cheap_first, and descending into exp_first. Print cheap_first and exp_first.",
+          "enPrompt": "Define a list of tuples products = [(\"A\", 29.9), (\"B\", 14.5), (\"C\", 45.0)]. Use sorted() with key=lambda to sort by price ascending into cheap_first, and descending into exp_first. Print cheap_first and exp_first.",
           "hint": "每个元组第 2 项 x[1] 是价格；降序额外传 reverse=True。"
         },
         "extraPractices": [

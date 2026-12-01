@@ -267,11 +267,11 @@ const WEEKS_PART1 = [
           }
         ],
         "practice": {
-          "prompt": "定义 scores = [72, 95, 84, 60]，用 sorted() 生成降序新列表 top_down（保持原 scores 不变），计算平均分存入 avg，最后打印 top_down 和 avg。",
+          "prompt": "定义列表 scores = [72, 95, 84, 60]，用 sorted() 生成降序新列表 top_down（保持原 scores 不变），计算平均分存入 avg，最后打印 top_down 和 avg。",
           "starter": "# Write your complete code below (define scores, sort into top_down, compute avg, and print)\n",
           "solution": "# Step 1: Define the scores list\nscores = [72, 95, 84, 60]\n\n# Step 2: Create a descending sorted copy without modifying scores\ntop_down = sorted(scores, reverse=True)\n\n# Step 3: Calculate the average score\ntotal = sum(scores)\ncount = len(scores)\navg = total / count\n\n# Step 4: Print the results\nprint(top_down, avg)",
           "testCode": "if \"scores\" in _ns:\n    assert _ns[\"scores\"] == [72, 95, 84, 60], \"原列表 scores 不能被原地修改，请使用 sorted() 而非 .sort()\"\n_ok_td = (\"top_down\" in _ns and _ns[\"top_down\"] == [95, 84, 72, 60]) or any(v == [95, 84, 72, 60] for v in _ns.values()) or \"[95, 84, 72, 60]\" in _out\n_ok_avg = (\"avg\" in _ns and abs(float(_ns[\"avg\"]) - 77.75) < 1e-6) or \"77.75\" in _out or any(isinstance(v, (int, float)) and abs(v - 77.75) < 1e-6 for v in _ns.values())\nassert _ok_td, f\"降序列表应为 [95, 84, 72, 60]，当前 top_down={_ns.get('top_down')!r}\"\nassert _ok_avg, f\"平均分应为 77.75，当前 avg={_ns.get('avg')!r}\"\nif \"top_down\" not in _ns or \"avg\" not in _ns:\n    _notes.append(\"排序和平均分计算正确！考试时若指定了变量名 top_down / avg，记得按题干命名。\")",
-          "enPrompt": "Define scores = [72, 95, 84, 60]. Create a new list top_down sorted in descending order using sorted() (keep scores unchanged), compute the average into avg, and print top_down and avg.",
+          "enPrompt": "Define list scores = [72, 95, 84, 60]. Create a new list top_down sorted in descending order using sorted() (keep scores unchanged), compute the average into avg, and print top_down and avg.",
           "hint": "降序排序需传 reverse=True；平均分用总和除以长度。"
         }
       },
@@ -549,11 +549,11 @@ const WEEKS_PART1 = [
           }
         ],
         "practice": {
-          "prompt": "定义 nums = [5, -2, 8, -1, 10, 99, 3]，遍历列表：用 continue 跳过负数，遇到 99 时用 break 立即停止，将保留的正数依次加入列表 result 并打印。",
+          "prompt": "定义列表 nums = [5, -2, 8, -1, 10, 99, 3]，遍历列表：用 continue 跳过负数，遇到 99 时用 break 立即停止，将保留的正数依次加入列表 result 并打印。",
           "starter": "# Write your complete code below (define nums & result, loop with continue/break, and print)\n",
           "solution": "# Step 1: Define input list and output list\nnums = [5, -2, 8, -1, 10, 99, 3]\nresult = []\n\n# Step 2: Filter with continue and stop with break\nfor x in nums:\n    if x < 0:\n        continue\n    if x == 99:\n        break\n    result.append(x)\n\n# Step 3: Print result\nprint(result)",
           "testCode": "if \"result\" in _ns:\n    assert _ns[\"result\"] == [5, 8, 10], f\"result 应为 [5, 8, 10]，实际为 {_ns['result']!r}\"\nelif any(v == [5, 8, 10] for v in _ns.values()) or \"[5, 8, 10]\" in _out:\n    _notes.append(\"过滤结果正确（[5, 8, 10]）！若考题指定变量名 result，考试时记得按要求命名。\")\nelse:\n    assert False, f\"期望得到 [5, 8, 10]，当前输出为: {_out.strip()!r}\"",
-          "enPrompt": "Define nums = [5, -2, 8, -1, 10, 99, 3]. Iterate through nums: skip negative numbers using continue, stop immediately when encountering 99 using break, append the remaining positive numbers to result, and print result.",
+          "enPrompt": "Define list nums = [5, -2, 8, -1, 10, 99, 3]. Iterate through nums: skip negative numbers using continue, stop immediately when encountering 99 using break, append the remaining positive numbers to result, and print result.",
           "hint": "先建空列表 result = []，在 for 循环里依次判断 x < 0 和 x == 99。"
         },
         "extraPractices": [
@@ -732,8 +732,8 @@ const WEEKS_PART1 = [
         "title": "集合 Set 去重与集合运算",
         "concept": [
           {
-            "h": "集合的构成、去重与遍历",
-            "p": "集合 set 是装满不重复元素的无序袋子（建空集合必须写 set()，{} 是空字典）。for x in s 每次吐出 1 个去重元素但顺序不保证；不能写 s[0]，要排序请用 sorted(s)。"
+            "h": "集合的构成、创建与遍历",
+            "p": "集合 set 是装满不重复元素的无序袋子：非空集合直接用花括号 {1, 2, 3} 定义，也可用 set(列表) 把列表转为集合（空集合必须写 set()，{} 是空字典）。for x in s 每次吐出 1 个去重元素但顺序不保证；不能写 s[0]，要排序请用 sorted(s)。"
           },
           {
             "h": "增删与四大集合运算",
@@ -753,12 +753,12 @@ const WEEKS_PART1 = [
           }
         ],
         "practice": {
-          "prompt": "定义 l1 = [10, 20, 30, 40] 和 l2 = [30, 40, 50]，转为集合后求两者的交集存入 common、仅属于 l1 的差集存入 only_l1，最后打印。",
-          "starter": "# Write your complete code below (define l1 & l2, compute common & only_l1, and print)\n",
-          "solution": "# Step 1: Define the two lists\nl1 = [10, 20, 30, 40]\nl2 = [30, 40, 50]\n\n# Step 2: Convert lists to sets\ns1 = set(l1)\ns2 = set(l2)\n\n# Step 3: Compute intersection and difference\ncommon = s1 & s2\nonly_l1 = s1 - s2\n\n# Step 4: Print the results\nprint(common, only_l1)",
-          "testCode": "_ok_c = (\"common\" in _ns and _ns[\"common\"] == {30, 40}) or any(v == {30, 40} for v in _ns.values())\n_ok_o = (\"only_l1\" in _ns and _ns[\"only_l1\"] == {10, 20}) or any(v == {10, 20} for v in _ns.values())\nassert _ok_c, f\"交集应为 {{30, 40}}，当前 common={_ns.get('common')!r}\"\nassert _ok_o, f\"仅属于 l1 的差集应为 {{10, 20}}，当前 only_l1={_ns.get('only_l1')!r}\"\nif \"common\" not in _ns or \"only_l1\" not in _ns:\n    _notes.append(\"集合交集与差集结果正确！考试时建议按题干命名为 common 和 only_l1。\")",
-          "enPrompt": "Define l1 = [10, 20, 30, 40] and l2 = [30, 40, 50]. Using sets, find their intersection (assign to common) and elements only in l1 (assign to only_l1). Print common and only_l1.",
-          "hint": "先用 set() 转成两个集合，交集用 &，差集用 -。"
+          "prompt": "定义两个集合 s1 = {10, 20, 30, 40} 和 s2 = {30, 40, 50}，求两者的交集存入 common、仅属于 s1 的差集存入 only_s1，最后打印。",
+          "starter": "# Write your complete code below (define sets s1 & s2, compute common & only_s1, and print)\n",
+          "solution": "# Step 1: Define the two sets with curly braces\ns1 = {10, 20, 30, 40}\ns2 = {30, 40, 50}\n\n# Step 2: Compute intersection and difference\ncommon = s1 & s2\nonly_s1 = s1 - s2\n\n# Step 3: Print the results\nprint(common, only_s1)",
+          "testCode": "_ok_c = (\"common\" in _ns and _ns[\"common\"] == {30, 40}) or any(v == {30, 40} for v in _ns.values())\n_ok_o = (\"only_s1\" in _ns and _ns[\"only_s1\"] == {10, 20}) or (\"only_l1\" in _ns and _ns[\"only_l1\"] == {10, 20}) or any(v == {10, 20} for v in _ns.values())\nassert _ok_c, f\"交集应为 {{30, 40}}，当前 common={_ns.get('common')!r}\"\nassert _ok_o, f\"仅属于 s1 的差集应为 {{10, 20}}，当前 only_s1={_ns.get('only_s1', _ns.get('only_l1'))!r}\"\nif \"common\" not in _ns or (\"only_s1\" not in _ns and \"only_l1\" not in _ns):\n    _notes.append(\"集合交集与差集结果正确！考试时建议按题干命名为 common 和 only_s1。\")",
+          "enPrompt": "Define two sets s1 = {10, 20, 30, 40} and s2 = {30, 40, 50}. Find their intersection (assign to common) and elements only in s1 (assign to only_s1). Print common and only_s1.",
+          "hint": "非空集合直接用花括号 { } 定义；交集用 &，差集用 -。"
         },
         "extraPractices": [
           {
@@ -809,11 +809,11 @@ const WEEKS_PART1 = [
           }
         ],
         "practice": {
-          "prompt": "定义 nums = [1, 2, 3, 4, 5, 6]，使用列表推导式筛出所有偶数并各自乘以 10 存入 result（应得 [20, 40, 60]），最后打印 result。",
+          "prompt": "定义列表 nums = [1, 2, 3, 4, 5, 6]，使用列表推导式筛出所有偶数并各自乘以 10 存入 result（应得 [20, 40, 60]），最后打印 result。",
           "starter": "# Write your complete code below (define nums, build result via list comprehension, and print)\n",
           "solution": "# Step 1: Define the input list\nnums = [1, 2, 3, 4, 5, 6]\n\n# Step 2: Filter even numbers and multiply by 10 using list comprehension\nresult = [x * 10 for x in nums if x % 2 == 0]\n\n# Step 3: Print result\nprint(result)",
           "testCode": "assert \"[\" in __user_code__ and \"for\" in __user_code__, \"请使用列表推导式实现\"\nif \"result\" in _ns:\n    assert _ns[\"result\"] == [20, 40, 60], f\"result 应为 [20, 40, 60]，实际为 {_ns['result']!r}\"\nelif any(v == [20, 40, 60] for v in _ns.values()) or \"[20, 40, 60]\" in _out:\n    _notes.append(\"列表推导式结果正确（[20, 40, 60]）！若考题指定变量名 result，考试时记得赋值。\")\nelse:\n    assert False, f\"期望结果 [20, 40, 60]，当前输出为: {_out.strip()!r}\"",
-          "enPrompt": "Define nums = [1, 2, 3, 4, 5, 6]. Use a list comprehension to select all even numbers and multiply each by 10. Store the list in result (expected: [20, 40, 60]) and print result.",
+          "enPrompt": "Define list nums = [1, 2, 3, 4, 5, 6]. Use a list comprehension to select all even numbers and multiply each by 10. Store the list in result (expected: [20, 40, 60]) and print result.",
           "hint": "列表推导式基本格式：[表达式 for 变量 in 列表 if 条件]。"
         },
         "extraPractices": [
