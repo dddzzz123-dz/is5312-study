@@ -918,13 +918,21 @@ function loadActiveSampleSolution() {
   sampNB.restartAndRunAll();
 }
 
-function renderSampleView() {
-  document.getElementById("sample-sidebar-list").innerHTML = FINAL_SAMPLE_QUESTIONS.map(q => `
+function renderSampleSidebar() {
+  const doneMap = state.sampleDone || {};
+  const el = document.getElementById("sample-sidebar-list");
+  if (!el) return;
+  el.innerHTML = FINAL_SAMPLE_QUESTIONS.map(q => `
     <button class="tree-file-btn ${q.id === activeSampleId ? "active" : ""}" onclick="selectSample('${q.id}')">
       <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
         <b>${q.id} (${q.weight})</b> ${escapeHtml(q.topic)}
       </span>
+      ${doneMap[q.id] ? '<span class="ok-tag">[OK]</span>' : ""}
     </button>`).join("");
+}
+
+function renderSampleView() {
+  renderSampleSidebar();
 
   const idx = FINAL_SAMPLE_QUESTIONS.findIndex(q => q.id === activeSampleId);
   const q = FINAL_SAMPLE_QUESTIONS[idx] || FINAL_SAMPLE_QUESTIONS[0];
@@ -973,13 +981,22 @@ function renderSampleView() {
       filename: `Final_Sample_${q.id}.ipynb`,
       nsKey: `sample_${q.id}`,
       code,
+      testCode: q.testCode || "",
+      expectedOutput: q.expectedOutput || "",
+      expectedNote: q.expectedNote || "",
+      isSample: true,
       onSave: (val) => { state.sampDrafts[q.id] = val; saveState(); },
       onReset: () => { delete state.sampDrafts[q.id]; saveState(); renderSampleView(); },
       onAfterRun: (res, ranCode) => {
         if (!state.runStats) state.runStats = { totalRuns: 0, totalErrors: 0, lastActive: "" };
         state.runStats.totalRuns++;
         state.runStats.lastActive = new Date().toISOString();
-        if (!res.ok) {
+        if (res.graded && res.passed) {
+          if (!state.sampleDone) state.sampleDone = {};
+          state.sampleDone[q.id] = true;
+          saveState();
+          renderSampleSidebar();
+        } else if (!res.ok) {
           logErrorEvent({
             source: "期末样题", itemId: q.id, weekOrCat: q.topic,
             title: q.title, errorType: extractPyErrType(res.error),
@@ -2019,7 +2036,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Instantiate authentic Classic Jupyter Notebook panes
   learnNB = new ClassicJupyterNotebook("learn-jp-host", { isLearn: true });
   exNB = new ClassicJupyterNotebook("ex-jp-host", { isLearn: false });
-  sampNB = new ClassicJupyterNotebook("samp-jp-host", { isLearn: false });
+  sampNB = new ClassicJupyterNotebook("samp-jp-host", { isLearn: false, hasGrade: true, gradeLabel: "✓ 检查 & 对照官方输出" });
 
   // Learn nav
   document.getElementById("learn-prev-btn").addEventListener("click", () => {

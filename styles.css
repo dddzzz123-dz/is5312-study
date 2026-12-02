@@ -2566,3 +2566,43 @@ body.dark-mode .ms-heading { color: #8AC4FF; }
 body.dark-mode .ms-desc { color: #DDE5F0; }
 body.dark-mode .jp-line-nums { background: #1B2028; border-right-color: #343C4A; color: #7C889C; }
 body.dark-mode .jp-ln.err { background: #5B1E24; color: #FFB3BA; }
+
+/* Official Sample Reference Output Comparison Box */
+.jp-ref-out-box {
+  margin-top: 8px;
+  border: 1px solid #9EB8D9;
+  background: #F4F8FD;
+}
+.jp-ref-out-hdr {
+  background: #DCE8F7;
+  color: #0F2D5C;
+  font-family: var(--font-doc);
+  font-size: calc(12.5px * var(--fs, 1));
+  font-weight: 800;
+  padding: 4px 9px;
+  border-bottom: 1px solid #B7CEE8;
+}
+.jp-ref-out-note {
+  background: #FFFBE6;
+  color: #6B4F00;
+  font-family: var(--font-doc);
+  font-size: calc(12px * var(--fs, 1));
+  font-weight: 700;
+  padding: 3px 9px;
+  border-bottom: 1px dashed #DFD39E;
+}
+.jp-ref-out-pre {
+  margin: 0;
+  padding: 7px 10px;
+  font-family: var(--font-code);
+  font-size: calc(12.8px * var(--fs, 1));
+  line-height: 1.48;
+  color: #162436;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre;
+}
+body.dark-mode .jp-ref-out-box { background: #171E29; border-color: #365075; }
+body.dark-mode .jp-ref-out-hdr { background: #20314A; color: #A6D0FF; border-bottom-color: #365075; }
+body.dark-mode .jp-ref-out-note { background: #332E1C; color: #FFE184; border-bottom-color: #6E6230; }
+body.dark-mode .jp-ref-out-pre { color: #DCE6F5; }

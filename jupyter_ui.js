@@ -22,6 +22,8 @@ class ClassicJupyterNotebook {
     const host = document.getElementById(this.hostId);
     if (!host) return;
     const isLearn = !!this.opts.isLearn;
+    const hasGrade = isLearn || !!this.opts.hasGrade;
+    const gradeLabel = this.opts.gradeLabel || "✓ 检查答案";
     host.innerHTML = `
       <div class="jp-nb-header">
         <div class="jp-nb-brand">
@@ -42,7 +44,7 @@ class ClassicJupyterNotebook {
           <button class="jp-btn" id="${this.hostId}-add" title="在下方插入新代码格">＋ 加一格</button>
           <button class="jp-btn run" id="${this.hostId}-run" title="运行当前格 (Shift+Enter)">▶ Run</button>
           <button class="jp-btn" id="${this.hostId}-restart" title="清空内存并从头运行全部格子">⟳ Restart &amp; Run All</button>
-          ${isLearn ? `<button class="jp-btn grade" id="${this.hostId}-grade" style="display:none;">✓ 检查答案</button>` : ""}
+          ${hasGrade ? `<button class="jp-btn grade" id="${this.hostId}-grade" style="${isLearn ? "display:none;" : ""}">${escapeHtml(gradeLabel)}</button>` : ""}
         </div>
         <div class="jp-tb-group">
           <button class="jp-btn" id="${this.hostId}-reset">↺ 重置</button>
@@ -64,7 +66,10 @@ class ClassicJupyterNotebook {
       document.getElementById(`${this.hostId}-mode-pr`).addEventListener("click", () => {
         if (this.docConfig.onModeSwitch) this.docConfig.onModeSwitch("practice");
       });
-      document.getElementById(`${this.hostId}-grade`).addEventListener("click", () => this.submitForGrading());
+    }
+    if (hasGrade) {
+      const gb = document.getElementById(`${this.hostId}-grade`);
+      if (gb) gb.addEventListener("click", () => this.submitForGrading());
     }
   }
 
@@ -268,16 +273,17 @@ class ClassicJupyterNotebook {
     }
   }
 
-  formatOutputHtml(res) {
+  formatOutputHtml(res, isGrade = false) {
     let html = "";
+    const isSample = !!this.docConfig.isSample;
     if (res.graded) {
       if (res.passed) {
-        html += `<div class="jp-grade-pass">✅ 练习通过！</div>`;
+        html += `<div class="jp-grade-pass">${isSample ? "✅ 核心要点检查通过！可对照下方官方输出核对打印格式" : "✅ 练习通过！"}</div>`;
         if (res.notes && res.notes.length) {
           html += res.notes.map(n => `<div class="jp-out-diag">💡 ${escapeHtml(n)}</div>`).join("");
         }
       } else {
-        html += `<div class="jp-grade-fail">❌ 检查未通过：${escapeHtml(res.gradeMsg)}</div>`;
+        html += `<div class="jp-grade-fail">${isSample ? "⚠️ 核对提示：" : "❌ 检查未通过："}${escapeHtml(res.gradeMsg)}</div>`;
       }
     }
     if (res.stdout) html += `<div class="jp-out-stdout">${escapeHtml(res.stdout)}</div>`;
@@ -290,6 +296,17 @@ class ClassicJupyterNotebook {
       if (res.zhDiag) html += `<div class="jp-out-diag">🩺 报错说明：${escapeHtml(res.zhDiag)}</div>`;
     } else if (!html) {
       html = `<div style="color:#666; font-family:var(--font-doc); font-size:12px;">✓ 运行完成（无 print 输出）</div>`;
+    }
+    if (isGrade && this.docConfig.expectedOutput) {
+      const noteHtml = this.docConfig.expectedNote
+        ? `<div class="jp-ref-out-note">📊 ${escapeHtml(this.docConfig.expectedNote)}</div>`
+        : "";
+      html += `
+        <div class="jp-ref-out-box">
+          <div class="jp-ref-out-hdr">📋 官方参考代码实际 print 输出（对照核验）</div>
+          ${noteHtml}
+          <pre class="jp-ref-out-pre">${escapeHtml(this.docConfig.expectedOutput)}</pre>
+        </div>`;
     }
     return html;
   }
@@ -418,7 +435,7 @@ class ClassicJupyterNotebook {
       }
       this.execCounter++;
       this.cells[lastIdx].count = this.execCounter;
-      this.cells[lastIdx].outHtml = this.formatOutputHtml(res);
+      this.cells[lastIdx].outHtml = this.formatOutputHtml(res, true);
       if (this.docConfig.onAfterRun) this.docConfig.onAfterRun(res, fullCode, true);
       this.renderCells();
     } catch (err) {
