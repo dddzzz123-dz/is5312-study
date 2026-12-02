@@ -149,19 +149,19 @@ const WEEKS_PART2 = [
         "title": "类 class、__init__、self 与 __str__",
         "concept": [
           {
-            "h": "类、实例与 __init__ 构造机制",
+            "h": "什么是 OOP（面向对象编程）？",
+            "tag": "先看定义",
+            "p": "OOP = Object-Oriented Programming（面向对象编程）：以前我们把数据和函数分开写，OOP 则用 `class` 把「一组相关数据」和「专门操作这些数据的函数」打包到一起。\n看下面代码中的对应关系：\n• 类 (`class`)：`class EditorReview:` 定义出来的模板，规定每条审稿记录有哪些数据、能做什么操作。\n• 实例 / 对象：`r = EditorReview(\"Editor1\", 5, \"Clear\")` 创建出来的具体变量 `r` 就是一个实例（如果再创建 `r2 = EditorReview(...)`，`r` 和 `r2` 就是两个互不干扰的实例）。\n• 属性 & 方法：绑在 `r` 身上的数据叫属性（`r.editor_name`、`r.score`）；写在 `class` 里面的函数叫方法（`get_score`、`set_score`）。"
+          },
+          {
+            "h": "class 里最核心的两个东西：__init__ 和 self",
             "tag": "内置语法",
-            "p": "作用：`class` 用于将同类对象的属性（数据）与方法（操作）封装为统一模板；调用 `ClassName(...)` 即可按该模板创建独立的实例对象。\n机制：执行 `r = EditorReview(\"Ed1\", 5, \"Clear\")` 时，Python 先在内存中新建空对象，再自动调用 `__init__(self, ...)` 并将新对象 `r` 绑定给首位形参 `self`。\n属性：在 `__init__` 中通过 `self.attr = val` 将数据绑定到当前实例上，确保每个实例拥有各自独立的属性值。"
+            "p": "`__init__(self, ...)` 是初始化函数：每当你执行 `r = EditorReview(\"Editor1\", 5, \"Clear\")`，Python 会自动跑一遍 `__init__`，把你传进去的 3 个值分别存到 `self.editor_name`、`self.score`、`self.comment` 里。\n`self` 代表「当前这个实例自己」（也就是外面的 `r`）：在 `class` 内部，无论读取还是修改属性都要写 `self.score`。\n调用时不写 `self`：定义方法时括号第一位必须写 `self`（如 `def set_score(self, new_score):`），但外面调用写 `r.set_score(3)`——Python 会自动把 `r` 传给 `self`。"
           },
           {
-            "h": "实例方法与带校验的修改方法",
-            "tag": "对象方法",
-            "p": "机制：定义实例方法时必须将 `self` 放在首位；外部调用 `r.get_score()` 或 `r.set_score(3)` 时，Python 自动把 `r` 作为 `self` 传入，调用方不可手动填写 `self`。\n查询：如 `get_score(self)`、`is_positive(self)` 读取 `self.属性` 并直接返回计算或判断结果，不修改对象状态。\n校验：如 `set_score(self, val)` 先通过 `if` 检查参数合法性，合法时原地更新 `self.score` 并返回 `True`，非法时保留原值不变并返回 `False`。"
-          },
-          {
-            "h": "__str__() 定制打印输出",
-            "tag": "特殊方法",
-            "p": "作用：默认直接打印对象仅显示内存地址，定义 `__str__(self)` 可为对象定制易读的文本格式。\n机制：执行 `print(obj)` 或 `str(obj)` 时，Python 会自动调用 `obj.__str__()` 并输出其返回的字符串。\n注意：`__str__` 内部必须用 `return` 返回字符串（如 `f\"{self.editor_name}: {self.score}\"`）；若仅写 `print()`，返回值 `None` 会触发 `TypeError`。"
+            "h": "类里面的函数（方法）与 __str__ 打印格式",
+            "tag": "内置语法",
+            "p": "读取/判断方法：像 `get_score(self)`、`is_positive(self)` 直接读取 `self.score` 并 `return` 结果，不改动 `r`。\n带校验的修改方法：像 `set_score(self, new_score)` 先用 `if 1 <= new_score <= 5:` 检查，合法才改 `self.score = new_score` 并返回 `True`，非法则不改原值并返回 `False`。\n`__str__(self)` 控制 `print(r)` 显示什么：不写的话 `print(r)` 只会打印一串内存地址；写了 `__str__` 就必须用 `return` 返回字符串（绝不能在里面写 `print()`，否则会报 `TypeError`）。"
           }
         ],
         "syntax": "# 面向对象属于 Python 内置语法，无需 import\nclass EditorReview:\n    def __init__(self, editor_name, score, comment):  # 创建对象时自动运行\n        self.editor_name = editor_name                # 挂载到当前对象 self 上的实例属性\n        self.score = score\n        self.comment = comment\n\n    def get_score(self):                              # 查询方法：不修改对象，返回当前分数\n        return self.score\n\n    def set_score(self, new_score):                   # 改值方法：先校验范围，合法才原地修改 self.score\n        if 1 <= new_score <= 5:\n            self.score = new_score\n            return True\n        return False\n\n    def __str__(self):                                # print(r) 自动触发，必须 return 字符串\n        return f\"{self.editor_name}: {self.score} - {self.comment}\"\n\nr = EditorReview(\"Editor1\", 5, \"Clear\")               # 调用时不要传 self！Python 自动传入 r",
@@ -209,19 +209,19 @@ const WEEKS_PART2 = [
         "title": "类变量、对象列表与双类协作",
         "concept": [
           {
-            "h": "类变量与实例属性",
+            "h": "类变量（大家共用）vs 实例属性（各管各的）",
             "tag": "内置语法",
-            "p": "类变量：定义在 `class` 内部、`def` 之外（如 `total_articles = 0`），归整个类所有并由全部实例共享。\n实例属性：在 `__init__` 中通过 `self.attr` 绑定，归当前单个对象独有，不同实例之间互不影响。\n机制：读取 `self.attr` 时先查实例自身，未找到再回退查类变量；因此修改类变量必须写 `类名.变量 += 1`，若误写 `self.变量 += 1` 会在当前实例上新建同名属性而遮蔽类变量。"
+            "p": "类变量：直接写在 `class Article:` 里面、`def` 外面（如 `total_articles = 0`），所有创建出来的文章对象 `a1`、`a2` 共用这一份数据。\n实例属性：写在 `__init__` 里的 `self.title`、`self.reviews`，`a1` 和 `a2` 各自独立保存一份，互不影响。\n修改计数器必须写类名：每次创建新文章要写 `Article.total_articles += 1`；不要写 `self.total_articles += 1`（那样只会给单个对象自己建个同名变量，不会加到全局计数器上）。"
           },
           {
-            "h": "组合关系与对象列表管理",
-            "tag": "组合模式",
-            "p": "作用：组合（Composition）指一个容器类（如 `Article`）在其属性中持有多个另一类对象（如 `Review`），实现双类协作。\n机制：在容器类 `__init__` 中初始化独立列表 `self.reviews = []`，通过 `add_review(self, rev)` 原地追加内层对象，使每个容器各自维护独立的对象集合。\n访问：遍历 `for rev in self.reviews:` 时每次取出完整内层对象，可直接读取其属性 `rev.score`、调用其方法或通过 `print(rev)` 触发其 `__str__`。"
+            "h": "双类协作：一个 class 的列表里装另一个 class 的对象",
+            "tag": "期末 Q1 高频",
+            "p": "看下面代码：我们定义了两个 `class`——`Review`（单条审稿意见）和 `Article`（一篇文章）。\n在 `Article` 的 `__init__` 里建一个空列表 `self.reviews = []`，再用 `a1.add_review(Review(\"Ed1\", 5))` 把一个个 `Review` 对象存进去。\n遍历这个列表 `for rev in self.reviews:` 时，每次取出的 `rev` 就是一个 `Review` 对象，所以可以直接写 `rev.score` 取分数、`rev.editor` 取编辑名，或者 `print(rev)` 打印它。"
           },
           {
-            "h": "空列表保护与元组返回值",
-            "tag": "健壮性设计",
-            "p": "防护：在对 `self.reviews` 求均值等统计计算前，须先判断 `if not self.reviews: return False, 0.0`，避免空列表导致 `ZeroDivisionError`。\n返回：方法可一次返回 `(bool, float)` 元组（如 `return (avg >= 3), avg`），同时传递判定结论与具体数值。\n解包：调用方直接写 `ready, avg = a1.evaluate()` 即可按位置将元组拆分为两个独立变量使用。"
+            "h": "空列表防除零 & 一次返回两个值",
+            "tag": "考试细节",
+            "p": "如果文章 `a2` 还没收到任何审稿（`self.reviews` 为空），直接算平均分 `sum(...) / len(self.reviews)` 会除以 0 报错（`ZeroDivisionError`），所以先加一行 `if not self.reviews: return False, 0.0`。\n`return (avg >= 3), avg` 会把两个值打包成 `(bool, float)` 元组一起返回。\n外面调用时直接写 `ready, avg = a1.evaluate()`，就能把返回的两个结果拆给 `ready` 和 `avg`。"
           }
         ],
         "syntax": "# 无需 import；区分共享类变量与对象独有实例属性\nclass Article:\n    total_articles = 0              # 类变量：所有 Article 实例共享\n\n    def __init__(self, title):\n        self.title = title          # 实例属性：每篇文章独有\n        self.reviews = []           # 组合：存放多个 Review 对象的列表\n        Article.total_articles += 1 # 必须通过类名自增，切忌写 self.total_articles += 1\n\n    def add_review(self, rev):      # 原地向当前文章的 reviews 列表追加对象\n        self.reviews.append(rev)\n\n    def evaluate(self):\n        if not self.reviews:        # 空列表保护，防止除零 ZeroDivisionError\n            return False, 0.0\n        avg = sum(r.score for r in self.reviews) / len(self.reviews)\n        return (avg >= 3), avg      # 返回 (bool, float) 元组供外部分别接收",
@@ -273,19 +273,19 @@ const WEEKS_PART2 = [
         "title": "继承、重写 super() 与 isinstance",
         "concept": [
           {
-            "h": "类继承与属性方法复用",
+            "h": "什么是继承：class Bus(Vehicle):",
             "tag": "内置语法",
-            "p": "作用：继承（Inheritance）允许在已有父类基础上派生新子类，复用父类的通用属性与方法并按需扩展新功能。\n语法：写作 `class 子类(父类):`（如 `class Bus(Vehicle):`），支持多级继承（如 `Shuttle` 继承 `Bus`，`Bus` 继承 `Vehicle`）。\n机制：访问子类对象的属性或方法时，Python 先在子类自身查找，未定义则沿继承链向上查找父类，从而自动复用父类能力。"
+            "p": "已有父类 `class Vehicle:`（里面写好了 `name`、`capacity` 和 `fare()`），现在要写更具体的子类 `Bus`，只需在类名括号里写上父类：`class Bus(Vehicle):`。\n继承的效果：`Bus` 会自动拥有 `Vehicle` 的全部属性和方法，不用重复抄一遍；如果再写 `class Shuttle(Bus):`，`Shuttle` 就会同时继承 `Bus` 和 `Vehicle`。"
           },
           {
-            "h": "方法重写与 super() 委派机制",
-            "tag": "方法重写",
-            "p": "重写：子类定义与父类同名的方法（Overriding）即可替换父类行为，调用子类对象该方法时优先执行子类版本。\n构造复用：子类 `__init__` 中先调用 `super().__init__(...)`（无需传 `self`），将通用初始化委派给父类完成，再补充子类独有属性。\n方法扩展：在重写方法内可通过 `super().fare()` 调用父类原方法取得基础结果后再加工；严禁在 `fare()` 内调用 `self.fare()`，否则会无限递归报错。"
+            "h": "修改父类方法（重写）与 super() 借用父类代码",
+            "tag": "内置语法",
+            "p": "重写：如果 `Bus` 的计费规则和 `Vehicle` 不同，就在 `Bus` 里再定义一个同名函数 `def fare(self):`，调用 `bus.fare()` 时就会执行 `Bus` 自己的版本。\n用 `super()` 调用父类版本（注意括号里不传 `self`）：\n• 在 `Bus.__init__` 里写 `super().__init__(name, capacity)`：先让父类帮忙存好 `name` 和 `capacity`，自己只需再补一句 `self.route = route`。\n• 在 `Bus.fare` 里写 `return super().fare() * 1.10`：先借用父类算基础票价，再加 10%（切勿写 `self.fare()`，否则会自己调自己导致无限递归报错）。"
           },
           {
-            "h": "多态遍历与类型检查",
+            "h": "不同子类放同一列表 & isinstance() 判断类型",
             "tag": "Python 内置",
-            "p": "多态：将父类与多个子类的对象放入同一列表后，循环调用同名方法 `v.fare()` 时，Python 会按每个对象的实际所属类自动分派对应版本。\n实例检查：内置函数 `isinstance(obj, Cls)` 判断对象是否属于 `Cls` 或其任意子类，返回 `True` 或 `False`（如 `isinstance(bus, Vehicle)` 为 `True`）。\n类关系：内置函数 `issubclass(Sub, Base)` 直接判断两个类之间是否存在继承关系，同样返回布尔值。"
+            "p": "把 `Vehicle`、`Bus`、`Shuttle` 的对象放进同一个列表 `fleet`，循环写 `v.fare()` 时，Python 会自动按每个对象 `v` 自己所属的 `class` 执行对应的 `fare()`（这在教材中称为“多态”）。\n`isinstance(bus, Vehicle)` 判断对象 `bus` 属不属于 `Vehicle` 或它的子类，返回 `True`；`issubclass(Bus, Vehicle)` 直接判断两个 `class` 之间是不是父子继承关系。"
           }
         ],
         "syntax": "# 内置语法与内置函数，无需 import\nclass Vehicle:\n    def __init__(self, name, capacity):\n        self.name = name\n        self.capacity = capacity\n    def fare(self):\n        return self.capacity * 100\n\nclass Bus(Vehicle):                        # Bus 继承父类 Vehicle\n    def __init__(self, name, capacity, route):\n        super().__init__(name, capacity)   # 调用父类 __init__，复用属性初始化（无需传 self）\n        self.route = route                 # 补充子类独有属性\n    def fare(self):                        # 重写 fare()：先用 super().fare() 算父类票价再加 10%\n        return super().fare() * 1.10\n\nisinstance(bus, Vehicle)                   # True（Bus 对象也属于父类 Vehicle）\nissubclass(Bus, Vehicle)                   # True（判断类之间的继承关系）",
