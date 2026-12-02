@@ -24,6 +24,7 @@ function defaultState() {
     exLang: "bi",
     fontScale: 1,
     splitLayout: {},
+    shownMilestones: {},
     seenGuide: false,
     darkMode: false
   };
@@ -421,11 +422,25 @@ function renderLearnDoc(preserveScroll = false) {
     ? `<button class="w98-btn sm" onclick="selectPracticeIdx(${activePracticeIdx + 1}, true)">下一练习 ▶</button>`
     : "";
 
+  const sampleMap = {
+    w8: [{ q: "Q1", label: "🧪 对应期末样题 Q1（OOP · 22%）" }],
+    w9: [
+      { q: "Q2", label: "🧪 对应期末样题 Q2（NumPy · 18%）" },
+      { q: "Q3", label: "🧪 对应期末样题 Q3（读文件 · 20%）" }
+    ],
+    w10: [{ q: "Q4", label: "🧪 对应期末样题 Q4（Pandas+画图 · 40%）" }],
+    w11: [{ q: "Q4", label: "🧪 对应期末样题 Q4（Pandas+画图 · 40%）" }]
+  };
+  const sampShortcutHtml = sampleMap[les.weekId]
+    ? `<div class="samp-shortcut-bar"><span class="samp-sc-lbl">实战直达：</span>${sampleMap[les.weekId].map(s => `<button class="w98-btn sm" onclick="jumpToSampleQuestion('${s.q}')">${s.label}</button>`).join("")}</div>`
+    : "";
+
   doc.innerHTML = `
     <div class="doc-title-bar">
       <h1>${escapeHtml(les.title)} ${state.passedLessons[les.id] ? '<span style="color:#007700; font-size:14px;">[✓ 已通过]</span>' : ""}</h1>
       <span class="doc-kicker">WEEK ${les.weekNum} · 第 ${idx + 1}/${all.length} 节</span>
     </div>
+    ${sampShortcutHtml}
 
     <div class="doc-sec-h"><span>一、核心概念与语法</span></div>
     <div class="concept-list">
@@ -573,6 +588,7 @@ function syncLearnShell(focusEditor = false) {
           renderSyllabusTree();
           renderLearnDoc(true);
           updateTrayAndBadges();
+          checkModuleMilestonePrompt(les.weekId);
         } else {
           recordMistake(les, res.gradeMsg, ranCode, pIdxSnap);
           logErrorEvent({
@@ -778,6 +794,106 @@ function loadActiveExSolution() {
 
 /* ==================== PROGRAM 2B: FINAL LAB TEST SAMPLE QUESTIONS (Q1-Q4) ==================== */
 let activeSampleId = "Q1";
+
+function jumpToSampleQuestion(qId) {
+  closeMilestoneModal();
+  activeSampleId = qId;
+  switchView("sample");
+}
+
+function closeMilestoneModal() {
+  const m = document.getElementById("milestone-modal");
+  if (m) m.classList.remove("open");
+}
+
+function openMilestoneModal(cfg) {
+  const m = document.getElementById("milestone-modal");
+  if (!m) return;
+  document.getElementById("ms-title").textContent = cfg.title;
+  document.getElementById("ms-desc").innerHTML = cfg.descHtml;
+  const acts = document.getElementById("ms-actions");
+  acts.innerHTML = "";
+  cfg.actions.forEach(a => {
+    const btn = document.createElement("button");
+    btn.className = "w98-btn" + (a.primary ? " primary" : a.accent ? " accent" : "");
+    btn.textContent = a.label;
+    btn.addEventListener("click", () => {
+      closeMilestoneModal();
+      if (a.onClick) a.onClick();
+    });
+    acts.appendChild(btn);
+  });
+  m.classList.add("open");
+}
+
+function checkModuleMilestonePrompt(weekId) {
+  if (!state.shownMilestones) state.shownMilestones = {};
+  const p = state.passedLessons || {};
+  const doneW8 = p["w8-1"] && p["w8-2"] && p["w8-3"];
+  const doneW9 = p["w9-1"] && p["w9-2"] && p["w9-3"];
+  const doneW10 = p["w10-1"] && p["w10-2"];
+  const doneW11 = !!p["w11-1"];
+
+  if (weekId === "w8" && doneW8 && !state.shownMilestones.w8_q1) {
+    state.shownMilestones.w8_q1 = true;
+    saveState();
+    openMilestoneModal({
+      title: "🎉 Week 8 面向对象 OOP（3/3）已全部通关！",
+      descHtml: "趁热打铁去实战对应的期末官方样题 <b>Q1（OOP 双类协作，占 22%）</b> 吗？点击下方按钮可直接跳转过去写代码。",
+      actions: [
+        { label: "🧪 马上去做样题 Q1（推荐）", primary: true, onClick: () => jumpToSampleQuestion("Q1") },
+        { label: "▶ 继续学 W09 NumPy", onClick: () => selectLesson("w9-1", "example") },
+        { label: "留在本页", onClick: null }
+      ]
+    });
+    return;
+  }
+
+  if (weekId === "w9" && doneW9 && !state.shownMilestones.w9_q23) {
+    state.shownMilestones.w9_q23 = true;
+    saveState();
+    openMilestoneModal({
+      title: "🎉 Week 9 NumPy 矩阵分析（3/3）已全部通关！",
+      descHtml: "本模块对应期末机考 <b>38%</b> 分值：<b>样题 Q2（评分矩阵，18%）</b> 与 <b>样题 Q3（读文件分析，20%）</b>。要不要现在直接去实战？",
+      actions: [
+        { label: "🧪 马上去做样题 Q2（18%）", primary: true, onClick: () => jumpToSampleQuestion("Q2") },
+        { label: "🧪 直达样题 Q3（20%）", accent: true, onClick: () => jumpToSampleQuestion("Q3") },
+        { label: "▶ 继续学 W10 Pandas", onClick: () => selectLesson("w10-1", "example") },
+        { label: "留在本页", onClick: null }
+      ]
+    });
+    return;
+  }
+
+  if ((weekId === "w10" || weekId === "w11") && doneW10 && doneW11 && !state.shownMilestones.w10_11_q4) {
+    state.shownMilestones.w10_11_q4 = true;
+    saveState();
+    openMilestoneModal({
+      title: "🎉 Week 10 Pandas + Week 11 画图已全部通关！",
+      descHtml: "你已经掌握期末分值最高大题 <b>样题 Q4（Pokenom.csv + 柱状图，占 40%）</b> 的全部考点！要不要马上跳去实战 Q4？",
+      actions: [
+        { label: "🧪 马上去做样题 Q4（40%）", primary: true, onClick: () => jumpToSampleQuestion("Q4") },
+        { label: "▶ 继续学 W12 Sklearn", onClick: () => selectLesson("w12-1", "example") },
+        { label: "留在本页", onClick: null }
+      ]
+    });
+    return;
+  }
+
+  if (weekId === "w10" && doneW10 && !doneW11 && !state.shownMilestones.w10_to_w11) {
+    state.shownMilestones.w10_to_w11 = true;
+    saveState();
+    openMilestoneModal({
+      title: "🎉 Week 10 Pandas（2/2）已全部通关！",
+      descHtml: "期末 <b>样题 Q4（40%）</b> 包含 Pandas 清洗分析 + 1 张 Matplotlib 柱状图。建议先花 15 分钟通关 <b>W11 画图</b>，再整套攻克 Q4！",
+      actions: [
+        { label: "▶ 马上去学 W11 画图（1节）", primary: true, onClick: () => selectLesson("w11-1", "example") },
+        { label: "🧪 先去看样题 Q4", onClick: () => jumpToSampleQuestion("Q4") },
+        { label: "留在本页", onClick: null }
+      ]
+    });
+  }
+}
 
 function selectSample(id) {
   activeSampleId = id;
