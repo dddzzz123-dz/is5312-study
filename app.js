@@ -34,14 +34,14 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const loaded = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
-    // Flush stale cached example drafts once so newly commented & chunked multi-cell examples appear immediately (preserves all practice drafts & progress!)
-    if ((loaded.exampleSchemaVer || 0) < 2) {
+    // Clear cached :example drafts (only :practice drafts should persist; examples always load pristine)
+    if ((loaded.exampleSchemaVer || 0) < 3) {
       if (loaded.lessonDrafts) {
         Object.keys(loaded.lessonDrafts).forEach(k => {
           if (k.endsWith(":example")) delete loaded.lessonDrafts[k];
         });
       }
-      loaded.exampleSchemaVer = 2;
+      loaded.exampleSchemaVer = 3;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
     }
     return loaded;
@@ -520,7 +520,7 @@ function syncLearnShell(focusEditor = false) {
   const isPrac = shellMode === "practice";
   const key = isPrac ? practiceDraftKey(les.id, pIdxSnap) : `${les.id}:example`;
   const fallback = isPrac ? curPrac.starter : les.example;
-  let saved = state.lessonDrafts[key];
+  let saved = isPrac ? state.lessonDrafts[key] : undefined;
   if (isPrac && typeof saved === "string" && saved.includes("# TODO")) {
     delete state.lessonDrafts[key];
     saved = undefined;
@@ -539,11 +539,14 @@ function syncLearnShell(focusEditor = false) {
     testCode: isPrac ? curPrac.testCode : "",
     onModeSwitch: (m) => setShellMode(m, true, true),
     onReset: () => {
-      delete state.lessonDrafts[key];
-      saveState();
+      if (isPrac) {
+        delete state.lessonDrafts[key];
+        saveState();
+      }
       syncLearnShell(true);
     },
     onSave: (val) => {
+      if (!isPrac) return; // Never persist edits/accidental drops into read-only example demos
       state.lessonDrafts[key] = val;
       saveState();
     },

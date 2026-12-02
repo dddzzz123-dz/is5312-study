@@ -191,6 +191,10 @@ class ClassicJupyterNotebook {
         row.classList.remove("editing");
         if (this.selectedIdx === idx) row.classList.add("selected");
       });
+      ta.addEventListener("drop", (e) => {
+        // Prevent accidental drag-and-drop of upper reading pane text into code cells (Ctrl+V paste still works!)
+        e.preventDefault();
+      });
       ta.addEventListener("input", () => {
         this.cells[idx].code = ta.value;
         this.autoResize(ta);
