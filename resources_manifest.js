@@ -2,23 +2,43 @@
 const STUDY_RESOURCES = [
   {
     "cat": "考场打印参考手册",
-    "title": "IS5312 期末机考开卷参考手册（彩色 A4 打印版·24页）",
-    "desc": "单栏大字号排版，含新增「全课程导入库与高频函数速查总表（附案例页码）」、四大核心模块与样题、基础语法与英文词表（双面打印 12 张 A4）",
-    "file": "IS5312_Final_Exam_EasyRead_A4.pdf",
-    "href": "resources/hardcopy/IS5312_Final_Exam_EasyRead_A4.pdf",
+    "title": "【推荐下单】全套黑白合订版 PDF（第一册+第二册 · 共 76 页 / 38 张双面 A4）",
+    "desc": "单文件直接发打印店：含 28 页核心考场手册（逐行详注+易错清单+Q1结构树+6个数据文件原貌）+ 48 页 W6–W12 详注样例与官方全部 37 题，100% 纯黑白激光排版",
+    "file": "IS5312_ALL_IN_ONE_Print_Order_BW.pdf",
+    "href": "resources/hardcopy/IS5312_ALL_IN_ONE_Print_Order_BW.pdf",
     "ext": "PDF",
-    "size": "1.44 MB",
+    "size": "2.97 MB",
     "hot": true
   },
   {
     "cat": "考场打印参考手册",
-    "title": "IS5312 期末机考开卷参考手册（黑白激光打印版·24页）",
-    "desc": "高对比度黑白打印专版，含新增全课程导入库与函数速查总表，适合图书馆或打印店黑白双面打印（12 张 A4）",
-    "file": "IS5312_Final_Exam_EasyRead_A4_BW.pdf",
-    "href": "resources/hardcopy/IS5312_Final_Exam_EasyRead_A4_BW.pdf",
+    "title": "第一册：IS5312 期末机考开卷核心手册（黑白激光详注版 · 28 页 / 14 张双面 A4）",
+    "desc": "全书 4 空格规范缩进与逐行中文详注，新增个人易错清单 10 条、Q1 双类结构树、全课程 6 个数据文件原貌速查与 4 道核心实战",
+    "file": "IS5312_01_Core_Exam_Manual_BW.pdf",
+    "href": "resources/hardcopy/IS5312_01_Core_Exam_Manual_BW.pdf",
     "ext": "PDF",
-    "size": "1.73 MB",
+    "size": "1.92 MB",
     "hot": true
+  },
+  {
+    "cat": "考场打印参考手册",
+    "title": "第二册：W6–W12 逐行详注样例 + 官方全部 37 题全集（黑白激光版 · 48 页 / 24 张双面 A4）",
+    "desc": "第 1 页总目录精准标出 51 项页码；按考场优先级编排（OOP → NumPy → Pandas/画图 → W5–W7 → W1–W4），末页附空白手写笔记页",
+    "file": "IS5312_02_Examples_And_37_Exercises_BW.pdf",
+    "href": "resources/hardcopy/IS5312_02_Examples_And_37_Exercises_BW.pdf",
+    "ext": "PDF",
+    "size": "1.16 MB",
+    "hot": true
+  },
+  {
+    "cat": "考场打印参考手册",
+    "title": "IS5312 期末机考开卷参考手册（彩色 A4 旧版 · 24 页）",
+    "desc": "旧版彩色对照留档；考场打印请优先使用上方最新 28 页 / 76 页黑白详注版",
+    "file": "IS5312_Final_Exam_EasyRead_A4.pdf",
+    "href": "resources/hardcopy/IS5312_Final_Exam_EasyRead_A4.pdf",
+    "ext": "PDF",
+    "size": "1.44 MB",
+    "hot": false
   },
   {
     "cat": "期末样题与官方说明",
