@@ -364,8 +364,9 @@ function renderSyllabusTree() {
 
 function formatConceptLine(raw) {
   let html = escapeHtml(String(raw || "").trim().replace(/^[•·\-]\s*/, ""));
-  // Format inline backtick code spans
+  // Format inline backtick code spans and **bold** emphasis
   html = html.replace(/`([^`]+)`/g, '<code class="ck-code">$1</code>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   // Highlight leading short structured label (e.g., 导入： / 对象： / 返回： / 机制： / 注意：)
   html = html.replace(/^([^：<>]{1,8}：)/, '<span class="ck-lbl">$1</span>');
   return html;
