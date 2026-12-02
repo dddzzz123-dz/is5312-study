@@ -132,9 +132,41 @@ class ClassicJupyterNotebook {
     if (this.docConfig.onSave) this.docConfig.onSave(this.getCombinedCode());
   }
 
-  autoResize(ta) {
+  extractErrLine(errText) {
+    if (!errText) return null;
+    const re = /File\s+"<string>",\s+line\s+(\d+)/g;
+    let m, last = null;
+    while ((m = re.exec(String(errText))) !== null) {
+      last = parseInt(m[1], 10);
+    }
+    return Number.isFinite(last) ? last : null;
+  }
+
+  buildLineNumbersHtml(code, errLine = null) {
+    const count = Math.max(1, String(code || "").split("\n").length);
+    const out = [];
+    for (let n = 1; n <= count; n++) {
+      out.push(n === errLine ? `<div class="jp-ln err" title="报错行：第 ${n} 行">${n}</div>` : `<div class="jp-ln">${n}</div>`);
+    }
+    return out.join("");
+  }
+
+  updateLineNumbers(idx) {
+    const lnEl = document.getElementById(`${this.hostId}-ln-${idx}`);
+    const cell = this.cells[idx];
+    if (lnEl && cell) {
+      lnEl.innerHTML = this.buildLineNumbersHtml(cell.code, cell.errLine || null);
+    }
+  }
+
+  autoResize(ta, lnEl = null) {
     ta.style.height = "auto";
-    ta.style.height = Math.max(76, Math.min(340, ta.scrollHeight + 4)) + "px";
+    const h = Math.max(82, Math.min(420, ta.scrollHeight + 4)) + "px";
+    ta.style.height = h;
+    if (lnEl) {
+      lnEl.style.height = h;
+      lnEl.scrollTop = ta.scrollTop;
+    }
   }
 
   renderCells(focusSelected = false) {
@@ -152,7 +184,10 @@ class ClassicJupyterNotebook {
                 <button class="jp-cell-run" data-run="${idx}" title="只运行这一格 (Shift+Enter)" ${this.busy ? "disabled" : ""}>▶ 运行</button>
                 ${this.cells.length > 1 ? `<button class="jp-cell-del" data-del="${idx}" title="删除此格">✕</button>` : ""}
               </div>
-              <textarea class="jp-cell-ta" id="${this.hostId}-ta-${idx}" spellcheck="false" autocomplete="off">${escapeHtml(cell.code)}</textarea>
+              <div class="jp-code-flex">
+                <div class="jp-line-nums" id="${this.hostId}-ln-${idx}" aria-hidden="true">${this.buildLineNumbersHtml(cell.code, cell.errLine || null)}</div>
+                <textarea class="jp-cell-ta" id="${this.hostId}-ta-${idx}" spellcheck="false" autocomplete="off">${escapeHtml(cell.code)}</textarea>
+              </div>
             </div>
           </div>
           ${cell.outHtml ? `
@@ -170,7 +205,8 @@ class ClassicJupyterNotebook {
     this.cells.forEach((cell, idx) => {
       const row = sheet.querySelector(`.jp-cell-row[data-cidx="${idx}"]`);
       const ta = document.getElementById(`${this.hostId}-ta-${idx}`);
-      this.autoResize(ta);
+      const lnEl = document.getElementById(`${this.hostId}-ln-${idx}`);
+      this.autoResize(ta, lnEl);
 
       row.addEventListener("mousedown", () => {
         this.selectedIdx = idx;
@@ -195,9 +231,14 @@ class ClassicJupyterNotebook {
         // Prevent accidental drag-and-drop of upper reading pane text into code cells (Ctrl+V paste still works!)
         e.preventDefault();
       });
+      ta.addEventListener("scroll", () => {
+        if (lnEl) lnEl.scrollTop = ta.scrollTop;
+      });
       ta.addEventListener("input", () => {
         this.cells[idx].code = ta.value;
-        this.autoResize(ta);
+        this.cells[idx].errLine = null;
+        this.updateLineNumbers(idx);
+        this.autoResize(ta, lnEl);
         this.saveDraft();
       });
       ta.addEventListener("keydown", e => {
@@ -207,6 +248,8 @@ class ClassicJupyterNotebook {
           ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(end);
           ta.selectionStart = ta.selectionEnd = s + 4;
           this.cells[idx].code = ta.value;
+          this.cells[idx].errLine = null;
+          this.updateLineNumbers(idx);
           this.saveDraft();
         } else if (e.shiftKey && e.key === "Enter") {
           e.preventDefault();
@@ -284,6 +327,7 @@ class ClassicJupyterNotebook {
       }
       this.execCounter++;
       this.cells[idx].count = this.execCounter;
+      this.cells[idx].errLine = res.ok ? null : this.extractErrLine(res.error);
       this.cells[idx].outHtml = this.formatOutputHtml(res);
       if (this.docConfig.onAfterRun) this.docConfig.onAfterRun(res, code, false);
 
@@ -309,7 +353,7 @@ class ClassicJupyterNotebook {
     if (this.docConfig.mode !== "example") this.saveDraft();
     this.setBusy(true);
     this.execCounter = 0;
-    this.cells.forEach(c => { c.count = null; c.outHtml = ""; });
+    this.cells.forEach(c => { c.count = null; c.errLine = null; c.outHtml = ""; });
     this.renderCells();
 
     try {
@@ -325,6 +369,7 @@ class ClassicJupyterNotebook {
         }, "", this.nsKey);
         this.execCounter++;
         this.cells[i].count = this.execCounter;
+        this.cells[i].errLine = res.ok ? null : this.extractErrLine(res.error);
         this.cells[i].outHtml = this.formatOutputHtml(res);
         if (this.docConfig.onAfterRun) this.docConfig.onAfterRun(res, this.cells[i].code, false);
         this.renderCells();
@@ -356,6 +401,21 @@ class ClassicJupyterNotebook {
         setGlobalKernel(mode, msg);
       }, testCode, this.nsKey);
 
+      this.cells.forEach(c => { c.errLine = null; });
+      if (!res.ok) {
+        const absLine = this.extractErrLine(res.error);
+        if (absLine !== null) {
+          let offset = 0;
+          for (let ci = 0; ci < this.cells.length; ci++) {
+            const cLines = String(this.cells[ci].code || "").split("\n").length;
+            if (absLine <= offset + cLines) {
+              this.cells[ci].errLine = absLine - offset;
+              break;
+            }
+            offset += cLines + 1; // joined by "\n\n"
+          }
+        }
+      }
       this.execCounter++;
       this.cells[lastIdx].count = this.execCounter;
       this.cells[lastIdx].outHtml = this.formatOutputHtml(res);

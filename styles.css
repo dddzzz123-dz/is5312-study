@@ -1297,10 +1297,43 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
   border-color: #66BB6A;
   background: #FAFAFA;
 }
+.jp-code-flex {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.jp-line-nums {
+  min-width: 34px;
+  padding: 7px 6px 7px 4px;
+  background: #ECEFF3;
+  border-right: 1px solid #D4D8DF;
+  color: #7B8494;
+  font-family: var(--font-code);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.jp-ln {
+  height: 1.5em;
+  line-height: 1.5em;
+}
+.jp-ln.err {
+  background: #FEE2E2;
+  color: #B91C1C;
+  font-weight: 900;
+  margin: 0 -6px 0 -4px;
+  padding: 0 6px 0 4px;
+}
 .jp-cell-ta {
   display: block;
+  flex: 1;
+  min-width: 0;
   width: 100%;
-  min-height: 76px;
+  min-height: 82px;
   border: none;
   outline: none;
   background: transparent;
@@ -1311,6 +1344,10 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
   padding: 7px 78px 7px 10px;
   resize: vertical;
   tab-size: 4;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 .jp-cell-actions {
   position: absolute;
@@ -1568,7 +1605,7 @@ body.dark-mode .jp-cell-del:hover { background: #6E2228; color: #FFD6D6; border-
 .exam-paper .ep-cols { font-size: calc(13.8px * var(--fs, 1)); }
 .exam-paper .ep-mark { font-size: calc(12.5px * var(--fs, 1)); }
 .collapse-bar { font-size: calc(13px * var(--fs, 1)); }
-.jp-cell-ta { font-size: calc(14px * var(--fs, 1)); }
+.jp-cell-ta, .jp-line-nums { font-size: calc(14px * var(--fs, 1)); }
 .jp-out-body { font-size: calc(13.5px * var(--fs, 1)); }
 .jp-gutter { font-size: calc(12.5px * var(--fs, 1)); }
 .jp-out-diag { font-size: calc(13px * var(--fs, 1)); }
@@ -2527,3 +2564,5 @@ body.dark-mode .ms-dialog { background: #2C3037; border-top-color: #4A515D; bord
 body.dark-mode .ms-body { background: #1E2229; border-top-color: #101216; border-left-color: #101216; }
 body.dark-mode .ms-heading { color: #8AC4FF; }
 body.dark-mode .ms-desc { color: #DDE5F0; }
+body.dark-mode .jp-line-nums { background: #1B2028; border-right-color: #343C4A; color: #7C889C; }
+body.dark-mode .jp-ln.err { background: #5B1E24; color: #FFB3BA; }
