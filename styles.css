@@ -1299,7 +1299,7 @@ body.dragging-v, body.dragging-v * { cursor: row-resize !important; user-select:
 }
 .jp-code-flex {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   width: 100%;
 }
 .jp-line-nums {

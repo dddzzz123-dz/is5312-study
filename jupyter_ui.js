@@ -165,8 +165,9 @@ class ClassicJupyterNotebook {
   }
 
   autoResize(ta, lnEl = null) {
-    ta.style.height = "auto";
-    const h = Math.max(82, Math.min(420, ta.scrollHeight + 4)) + "px";
+    if (lnEl) lnEl.style.height = "0px";
+    ta.style.height = "0px";
+    const h = Math.max(82, Math.min(420, ta.scrollHeight + 2)) + "px";
     ta.style.height = h;
     if (lnEl) {
       lnEl.style.height = h;
