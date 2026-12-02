@@ -165,14 +165,30 @@ class ClassicJupyterNotebook {
   }
 
   autoResize(ta, lnEl = null) {
-    if (lnEl) lnEl.style.height = "0px";
-    ta.style.height = "0px";
-    const h = Math.max(82, Math.min(420, ta.scrollHeight + 2)) + "px";
-    ta.style.height = h;
-    if (lnEl) {
-      lnEl.style.height = h;
-      lnEl.scrollTop = ta.scrollTop;
+    // Compute exact height from line count WITHOUT collapsing height to 0px
+    // (collapsing to 0px resets scrollTop and forces the caret line to jump to the bottom of the screen!)
+    const sheet = ta.closest ? ta.closest(".jp-sheet") : null;
+    const savedSheetScroll = sheet ? sheet.scrollTop : 0;
+    const savedTaScroll = ta.scrollTop;
+
+    const cs = window.getComputedStyle(ta);
+    const fontSize = parseFloat(cs.fontSize) || 13.5;
+    const lineH = parseFloat(cs.lineHeight) || (fontSize * 1.5);
+    const padV = (parseFloat(cs.paddingTop) || 7) + (parseFloat(cs.paddingBottom) || 7);
+    const lineCount = Math.max(1, String(ta.value || "").split("\n").length);
+    const hBar = ta.scrollWidth > ta.clientWidth ? 14 : 0;
+    const targetPx = Math.max(82, Math.min(420, Math.ceil(lineCount * lineH + padV + hBar + 4)));
+    const h = targetPx + "px";
+
+    if (ta.style.height !== h) {
+      ta.style.height = h;
     }
+    if (lnEl) {
+      if (lnEl.style.height !== h) lnEl.style.height = h;
+      lnEl.scrollTop = savedTaScroll;
+    }
+    if (ta.scrollTop !== savedTaScroll) ta.scrollTop = savedTaScroll;
+    if (sheet && sheet.scrollTop !== savedSheetScroll) sheet.scrollTop = savedSheetScroll;
   }
 
   renderCells(focusSelected = false) {
