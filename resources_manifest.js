@@ -2,32 +2,32 @@
 const STUDY_RESOURCES = [
   {
     "cat": "考场打印参考手册",
-    "title": "【推荐下单】全套黑白合订版 PDF（第一册+第二册 · 共 76 页 / 38 张双面 A4）",
-    "desc": "单文件直接发打印店：含 28 页核心考场手册（逐行详注+易错清单+Q1结构树+6个数据文件原貌）+ 48 页 W6–W12 详注样例与官方全部 37 题，100% 纯黑白激光排版",
-    "file": "IS5312_ALL_IN_ONE_Print_Order_BW.pdf",
-    "href": "resources/hardcopy/IS5312_ALL_IN_ONE_Print_Order_BW.pdf",
+    "title": "【推荐下单】全套黑白合订版 PDF（第一册+第二册 · 共 82 页 / 41 张双面 A4）",
+    "desc": "单文件直接发打印店：含 32 页核心手册（原版 Q1–Q4 + Q1/Q2 深度剖析 + 推导式与二维嵌套专题 + 6 个数据文件原貌）+ 50 页 W6–W12 完整直白概念讲解、详注样例与官方全部 37 题",
+    "file": "IS5312_ALL_IN_ONE_Print_Order_82p_BW.pdf",
+    "href": "resources/hardcopy/IS5312_ALL_IN_ONE_Print_Order_82p_BW.pdf",
     "ext": "PDF",
-    "size": "2.97 MB",
+    "size": "3.37 MB",
     "hot": true
   },
   {
     "cat": "考场打印参考手册",
-    "title": "第一册：IS5312 期末机考开卷核心手册（黑白激光详注版 · 28 页 / 14 张双面 A4）",
-    "desc": "全书 4 空格规范缩进与逐行中文详注，新增个人易错清单 10 条、Q1 双类结构树、全课程 6 个数据文件原貌速查与 4 道核心实战",
+    "title": "第一册：IS5312 期末机考开卷核心手册（黑白激光原貌剖析版 · 32 页 / 16 张双面 A4）",
+    "desc": "100% 保留官方 Q1–Q4 原版代码并加逐行详注，新增 Q1/Q2 超细场景剖析、列表推导式与二维行列嵌套专题、个人易错 10 条与 6 个数据文件原貌",
     "file": "IS5312_01_Core_Exam_Manual_BW.pdf",
     "href": "resources/hardcopy/IS5312_01_Core_Exam_Manual_BW.pdf",
     "ext": "PDF",
-    "size": "1.92 MB",
+    "size": "2.10 MB",
     "hot": true
   },
   {
     "cat": "考场打印参考手册",
-    "title": "第二册：W6–W12 逐行详注样例 + 官方全部 37 题全集（黑白激光版 · 48 页 / 24 张双面 A4）",
-    "desc": "第 1 页总目录精准标出 51 项页码；按考场优先级编排（OOP → NumPy → Pandas/画图 → W5–W7 → W1–W4），末页附空白手写笔记页",
+    "title": "第二册：W6–W12 完整直白概念讲解 + 详注样例 + 官方 37 题全集（黑白版 · 50 页 / 25 张双面 A4）",
+    "desc": "第 1 页总目录精准标出 51 项页码；Part A 含 W6–W12 全部 14 节直白概念讲解与详注代码，Part B 含官方全部 37 题原貌（按考场优先级编排）",
     "file": "IS5312_02_Examples_And_37_Exercises_BW.pdf",
     "href": "resources/hardcopy/IS5312_02_Examples_And_37_Exercises_BW.pdf",
     "ext": "PDF",
-    "size": "1.16 MB",
+    "size": "1.40 MB",
     "hot": true
   },
   {
