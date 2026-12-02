@@ -2606,3 +2606,74 @@ body.dark-mode .jp-ref-out-box { background: #171E29; border-color: #365075; }
 body.dark-mode .jp-ref-out-hdr { background: #20314A; color: #A6D0FF; border-bottom-color: #365075; }
 body.dark-mode .jp-ref-out-note { background: #332E1C; color: #FFE184; border-bottom-color: #6E6230; }
 body.dark-mode .jp-ref-out-pre { color: #DCE6F5; }
+
+/* Built-in Data File Raw Preview Box */
+.df-box {
+  margin: 8px 0 10px 0;
+  border: 1px solid #9EB8D9;
+  background: #F7FAFE;
+}
+.df-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #E2ECF8;
+  color: #0F2D5C;
+  font-size: calc(12.5px * var(--fs, 1));
+  font-weight: 800;
+  padding: 5px 10px;
+  border-bottom: 1px solid #B7CEE8;
+}
+.df-hdr code {
+  font-family: var(--font-code);
+  background: #FFFFFF;
+  border: 1px solid #C5D6EB;
+  padding: 0 4px;
+  font-size: 0.92em;
+}
+.df-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.df-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #FFFDF0;
+  border-bottom: 1px dashed #DFD39E;
+  padding: 4px 10px;
+  font-size: calc(12.2px * var(--fs, 1));
+  color: #4A3800;
+}
+.df-pre {
+  margin: 0;
+  padding: 8px 10px;
+  font-family: var(--font-code);
+  font-size: calc(12.6px * var(--fs, 1));
+  line-height: 1.5;
+  color: #162436;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre;
+  background: #FFFFFF;
+}
+.df-ln {
+  color: #7B8494;
+  user-select: none;
+}
+.df-more {
+  color: #64748B;
+  font-style: italic;
+}
+body.dark-mode .df-box { background: #171E29; border-color: #365075; }
+body.dark-mode .df-hdr { background: #20314A; color: #A6D0FF; border-bottom-color: #365075; }
+body.dark-mode .df-hdr code { background: #141B25; border-color: #365075; color: #93C5FD; }
+body.dark-mode .df-meta { background: #2D2818; border-bottom-color: #6E6230; color: #FFE184; }
+body.dark-mode .df-pre { background: #14181F; color: #DCE6F5; }
+body.dark-mode .df-ln { color: #7C889C; }
+body.dark-mode .df-more { color: #9AA6B8; }

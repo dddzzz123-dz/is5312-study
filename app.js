@@ -395,6 +395,77 @@ function renderConceptCard(c) {
   return `<div class="concept-box"><div class="concept-hdr"><span class="concept-title">■ ${escapeHtml(c.h)}</span>${tagHtml}</div>${renderConceptBody(c.p)}</div>`;
 }
 
+const CANONICAL_DATA_FILES = [
+  { name: "CityAQIData.txt", delim: ",", delimLabel: "逗号 , 分隔", note: "第 0 行是表头，第 0 列是城市名，第 1–12 列是 1–12 月 AQI 数值" },
+  { name: "names.txt", delim: ";", delimLabel: "分号 ; 分隔", note: "无表头，共 10 行 × 4 列人名（分号分隔）" },
+  { name: "students_info.csv", delim: ",", delimLabel: "逗号 , 分隔", note: "含表头，学生基础信息表" },
+  { name: "cake_sales.csv", delim: ",", delimLabel: "逗号 , 分隔", note: "含表头，蛋糕名称与销量" },
+  { name: "GDP.csv", delim: ",", delimLabel: "逗号 , 分隔", note: "含表头，各国历年 GDP 数值" },
+  { name: "Pokenom.csv", delim: ",", delimLabel: "逗号 , 分隔", note: "含表头（共 400+ 行），部分 LastBattleDate 为空、含 Coins=99999 异常记录" }
+];
+
+function detectReferencedDataFiles(combinedText) {
+  if (typeof VIRTUAL_FILES === "undefined") return [];
+  const txt = String(combinedText || "");
+  return CANONICAL_DATA_FILES.filter(f => VIRTUAL_FILES[f.name] && txt.includes(f.name));
+}
+
+function renderDataFilePreviewBox(scopeId, combinedText) {
+  const files = detectReferencedDataFiles(combinedText);
+  if (!files.length) return "";
+  const tabsHtml = files.length > 1
+    ? `<div class="df-tabs">${files.map((f, i) => `<button class="w98-btn sm df-tab ${i === 0 ? "active-depress" : ""}" onclick="switchDataFileTab('${scopeId}', ${i})">📄 ${escapeHtml(f.name)}</button>`).join("")}</div>`
+    : "";
+
+  const panelsHtml = files.map((f, i) => {
+    const raw = String(VIRTUAL_FILES[f.name] || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trimEnd();
+    const lines = raw.split("\n");
+    const maxPreview = 12;
+    const isLong = lines.length > maxPreview;
+    const previewLines = isLong ? lines.slice(0, maxPreview) : lines;
+    const formatLines = (arr) => arr.map((ln, idx) =>
+      `<span class="df-ln">${String(idx).padStart(2, " ")}</span> │ ${escapeHtml(ln)}`
+    ).join("\n");
+    const fullId = `${scopeId}-df-full-${i}`;
+    const shortId = `${scopeId}-df-short-${i}`;
+    return `
+      <div class="df-panel" id="${scopeId}-df-p-${i}" style="${i === 0 ? "" : "display:none;"}">
+        <div class="df-meta">
+          <span><b>${escapeHtml(f.name)}</b> · 共 ${lines.length} 行 · ${escapeHtml(f.delimLabel)}（${escapeHtml(f.note)}）</span>
+          ${isLong ? `<button class="w98-btn sm" onclick="toggleDataFileFull('${shortId}','${fullId}',this)">展开前 40 行</button>` : ""}
+        </div>
+        <pre class="df-pre" id="${shortId}">${formatLines(previewLines)}${isLong ? `\n<span class="df-more">...（仅预览前 ${maxPreview} 行，实际文件共 ${lines.length} 行）</span>` : ""}</pre>
+        ${isLong ? `<pre class="df-pre" id="${fullId}" style="display:none;">${formatLines(lines.slice(0, 40))}${lines.length > 40 ? `\n<span class="df-more">...（显示前 40 行，实际文件共 ${lines.length} 行）</span>` : ""}</pre>` : ""}
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="df-box" id="${scopeId}-df-box">
+      <div class="df-hdr">
+        <span>📄 本页涉及的数据文件原貌（左侧为 0-based 行号，可直接对照切片 <code>raw[0]</code> / <code>raw[1:]</code>）</span>
+        ${tabsHtml}
+      </div>
+      ${panelsHtml}
+    </div>`;
+}
+
+window.switchDataFileTab = function(scopeId, idx) {
+  const box = document.getElementById(`${scopeId}-df-box`);
+  if (!box) return;
+  box.querySelectorAll(".df-tab").forEach((b, i) => b.classList.toggle("active-depress", i === idx));
+  box.querySelectorAll(".df-panel").forEach((p, i) => { p.style.display = i === idx ? "" : "none"; });
+};
+
+window.toggleDataFileFull = function(shortId, fullId, btn) {
+  const s = document.getElementById(shortId);
+  const f = document.getElementById(fullId);
+  if (!s || !f) return;
+  const showFull = f.style.display === "none";
+  s.style.display = showFull ? "none" : "";
+  f.style.display = showFull ? "" : "none";
+  if (btn) btn.textContent = showFull ? "收起预览" : "展开前 40 行";
+};
+
 function renderLearnDoc(preserveScroll = false) {
   const all = flatLessons();
   const idx = all.findIndex(l => l.id === activeLessonId);
@@ -449,6 +520,8 @@ function renderLearnDoc(preserveScroll = false) {
     <div class="code-paper">${escapeHtml(les.syntax)}</div>
 
     ${les.demo ? `<div class="win-demo-box"><div style="font-size:12px; font-weight:900; color:var(--win-navy); margin-bottom:5px;">🎬 交互演示</div><div id="lesson-demo-mount"></div></div>` : ""}
+
+    ${renderDataFilePreviewBox("learn", [les.syntax, les.example, ...practices.map(x => (x.prompt || "") + "\n" + (x.solution || ""))].join("\n"))}
 
     <div class="doc-sec-h" id="learn-example-sec">
       <span>二、完整示例代码与逐行解析${splitExampleIntoCells(les.example).length > 1 ? `（下方已拆为 ${splitExampleIntoCells(les.example).length} 个可单独运行的 Jupyter 块）` : ""}</span>
@@ -735,6 +808,7 @@ function renderActiveExercise() {
       <span>👀 官方参考代码（先自己写，卡壳再展开）</span>
       <button class="w98-btn sm" id="ex-toggle-ref-btn" onclick="toggleExRef()">展开参考代码</button>
     </div>
+    ${renderDataFilePreviewBox("ex", [ex.en, ex.zh, ex.code].join("\n"))}
     <div id="ex-ref-wrap" style="display:none;">
       <div class="ref-box-head">
         <span>参考思路：${escapeHtml(ex.tip)}</span>
@@ -949,6 +1023,7 @@ function renderSampleView() {
       <span class="doc-kicker">IS5312 Final Lab Test — Official Sample Paper</span>
     </div>
     ${q.enHtml}
+    ${renderDataFilePreviewBox("sample", [q.enHtml, q.starter, q.solution].join("\n"))}
     <div class="collapse-bar">
       <span>🇨🇳 中文翻译（需要时再展开对照）</span>
       <button class="w98-btn sm" onclick="toggleSampBlock('samp-zh-wrap', this, '展开中文翻译', '收起中文翻译')">展开中文翻译</button>
