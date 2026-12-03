@@ -28,12 +28,24 @@ class ClassicJupyterNotebook {
       <div class="jp-nb-header">
         <div class="jp-nb-brand">
           <span class="jp-logo-word">🪐 jupyter</span>
-          <span class="jp-nb-name" id="${this.hostId}-fname">${escapeHtml(this.filename)}</span>
+          <span class="jp-nb-name" id="${this.hostId}-fname" title="点击模拟考场重命名（如 YourNameStudentIDFinal，不要有空格）">${escapeHtml(this.filename)}</span>
         </div>
         <div class="jp-kernel-ind">
           <span id="${this.hostId}-ktxt">Python 3 (ipykernel)</span>
           <span class="jp-kernel-dot" id="${this.hostId}-kdot"></span>
         </div>
+      </div>
+      <div class="jp-menubar">
+        <div class="jp-menu-wrap" id="${this.hostId}-filemenu">
+          <button class="jp-menu-btn" id="${this.hostId}-filebtn" title="模拟真实考场 Jupyter 菜单：重命名并导出 HTML">File ▾</button>
+          <div class="jp-menu-drop">
+            <button class="jp-menu-item" id="${this.hostId}-m-rename">✎ Rename...（重命名笔记本）</button>
+            <div class="jp-menu-sep"></div>
+            <button class="jp-menu-item" id="${this.hostId}-m-dl-html">⬇ Download as ▸ HTML (.html)（考场交卷必用！）</button>
+            <button class="jp-menu-item" id="${this.hostId}-m-dl-ipynb">⬇ Download as ▸ Notebook (.ipynb)（考场备份）</button>
+          </div>
+        </div>
+        <span class="jp-menu-hint">💡 考场交卷演练：点上方文件名改名 → 点 <b>File ▾ → Download as ▸ HTML (.html)</b> 即可下载体验</span>
       </div>
       <div class="jp-nb-toolbar">
         <div class="jp-tb-group">
@@ -58,6 +70,26 @@ class ClassicJupyterNotebook {
     document.getElementById(`${this.hostId}-reset`).addEventListener("click", () => {
       if (this.docConfig.onReset) this.docConfig.onReset();
     });
+
+    // Authentic Jupyter File menu: Rename + Download as HTML (.html) / Notebook (.ipynb)
+    const fileWrap = document.getElementById(`${this.hostId}-filemenu`);
+    const fileBtn = document.getElementById(`${this.hostId}-filebtn`);
+    const fnameEl = document.getElementById(`${this.hostId}-fname`);
+    if (fileBtn && fileWrap) {
+      fileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".jp-menu-wrap.open").forEach(w => { if (w !== fileWrap) w.classList.remove("open"); });
+        fileWrap.classList.toggle("open");
+      });
+      document.addEventListener("click", () => fileWrap.classList.remove("open"));
+    }
+    if (fnameEl) fnameEl.addEventListener("click", () => this.promptRename());
+    const mRename = document.getElementById(`${this.hostId}-m-rename`);
+    const mHtml = document.getElementById(`${this.hostId}-m-dl-html`);
+    const mIpynb = document.getElementById(`${this.hostId}-m-dl-ipynb`);
+    if (mRename) mRename.addEventListener("click", () => { fileWrap.classList.remove("open"); this.promptRename(); });
+    if (mHtml) mHtml.addEventListener("click", () => { fileWrap.classList.remove("open"); this.exportAsHtml(); });
+    if (mIpynb) mIpynb.addEventListener("click", () => { fileWrap.classList.remove("open"); this.exportAsIpynb(); });
 
     if (isLearn) {
       document.getElementById(`${this.hostId}-mode-ex`).addEventListener("click", () => {
@@ -135,6 +167,114 @@ class ClassicJupyterNotebook {
 
   saveDraft() {
     if (this.docConfig.onSave) this.docConfig.onSave(this.getCombinedCode());
+  }
+
+  getBaseName() {
+    return String(this.filename || "Untitled").replace(/\.(ipynb|html)$/i, "").trim() || "Untitled";
+  }
+
+  promptRename() {
+    const cur = this.getBaseName();
+    const next = window.prompt(
+      "模拟考场重命名 Jupyter Notebook（考场要求格式：YourNameStudentIDFinal，切勿包含空格！例如 ChanWaiting55667788Final）：",
+      cur
+    );
+    if (next === null) return;
+    const clean = next.trim().replace(/\.(ipynb|html)$/i, "");
+    if (!clean) return;
+    if (/\s/.test(clean)) {
+      window.alert("⚠️ 考场命名提醒：文件名中不能有空格！建议去掉空格，例如：" + clean.replace(/\s+/g, ""));
+    }
+    this.filename = clean + ".ipynb";
+    const fnameEl = document.getElementById(`${this.hostId}-fname`);
+    if (fnameEl) fnameEl.textContent = this.filename;
+  }
+
+  triggerDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  exportAsHtml() {
+    const base = this.getBaseName();
+    const cellsHtml = this.cells.map((cell) => {
+      const inLbl = cell.count !== null ? `In [${cell.count}]:` : "In [ ]:";
+      const outBlock = cell.outHtml
+        ? `<div class="out-row"><div class="gutter out">Out:</div><div class="out-body">${cell.outHtml}</div></div>`
+        : "";
+      return `
+      <div class="cell">
+        <div class="in-row">
+          <div class="gutter in">${escapeHtml(inLbl)}</div>
+          <pre class="code-box">${escapeHtml(cell.code || "")}</pre>
+        </div>
+        ${outBlock}
+      </div>`;
+    }).join("\n");
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(base)}</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #F5F5F5; margin: 0; padding: 24px; color: #111; }
+  .nb-page { max-width: 980px; margin: 0 auto; background: #FFFFFF; padding: 28px 34px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .nb-hdr { border-bottom: 2px solid #E2E8F0; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline; }
+  .nb-hdr h1 { margin: 0; font-size: 20px; color: #1E293B; }
+  .nb-hdr span { font-size: 12px; color: #64748B; }
+  .cell { margin-bottom: 18px; }
+  .in-row, .out-row { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: start; }
+  .out-row { margin-top: 6px; }
+  .gutter { font-family: Consolas, monospace; font-size: 13px; font-weight: 700; text-align: right; padding-top: 6px; }
+  .gutter.in { color: #303F9F; }
+  .gutter.out { color: #D84315; }
+  .code-box { margin: 0; padding: 9px 12px; background: #F7F7F7; border: 1px solid #CFCFCF; border-radius: 2px; font-family: Consolas, monospace; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-x: auto; }
+  .out-body { font-family: Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; padding: 4px 2px; }
+  .jp-out-img { display: block; max-width: 100%; height: auto; margin-top: 6px; border: 1px solid #E2E8F0; }
+  .jp-out-img-tip, .jp-ref-out-box { display: none; }
+  .jp-out-err { background: #FFEBEE; color: #B71C1C; padding: 6px 10px; border-left: 3px solid #D32F2F; }
+  .jp-grade-pass { background: #E8F5E9; color: #1B5E20; padding: 6px 10px; margin-bottom: 6px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="nb-page">
+    <div class="nb-hdr">
+      <h1>${escapeHtml(base)}.html</h1>
+      <span>Exported from Jupyter Notebook (IS5312 考场交卷 HTML 模拟验证)</span>
+    </div>
+    ${cellsHtml}
+  </div>
+</body>
+</html>`;
+    this.triggerDownload(`${base}.html`, htmlDoc, "text/html;charset=utf-8");
+  }
+
+  exportAsIpynb() {
+    const base = this.getBaseName();
+    const nb = {
+      cells: this.cells.map(c => ({
+        cell_type: "code",
+        execution_count: typeof c.count === "number" ? c.count : null,
+        metadata: {},
+        outputs: [],
+        source: String(c.code || "").split("\n").map((ln, i, arr) => i < arr.length - 1 ? ln + "\n" : ln)
+      })),
+      metadata: {
+        kernelspec: { display_name: "Python 3 (ipykernel)", language: "python", name: "python3" },
+        language_info: { name: "python", version: "3.11.0" }
+      },
+      nbformat: 4,
+      nbformat_minor: 5
+    };
+    this.triggerDownload(`${base}.ipynb`, JSON.stringify(nb, null, 2), "application/x-ipynb+json;charset=utf-8");
   }
 
   extractErrLine(errText) {
