@@ -1442,10 +1442,65 @@ body.dark-mode .jp-cell-del:hover { background: #6E2228; color: #FFD6D6; border-
 .jp-out-img {
   display: block;
   max-width: 100%;
-  max-height: 280px;
+  max-height: 300px;
   width: auto;
   margin-top: 6px;
-  border: 1px solid #E0E0E0;
+  border: 1px solid #D0D7DE;
+  background: #FFFFFF;
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.jp-out-img:hover {
+  border-color: #2563EB;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.22);
+}
+.jp-out-img-tip {
+  font-family: var(--font-doc);
+  font-size: 11px;
+  color: #64748B;
+  margin-top: 2px;
+}
+.jp-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+.jp-img-lightbox-inner {
+  position: relative;
+  background: #FFFFFF;
+  border: 2px solid #000080;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  padding: 12px;
+  max-width: 94vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+.jp-img-lightbox-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-doc);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+}
+.jp-img-lightbox-inner img {
+  display: block;
+  max-width: 90vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
   background: #FFFFFF;
 }
 .jp-hint-bar {

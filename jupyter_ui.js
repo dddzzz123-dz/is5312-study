@@ -306,7 +306,9 @@ class ClassicJupyterNotebook {
     if (res.stdout) html += `<div class="jp-out-stdout">${escapeHtml(res.stdout)}</div>`;
     if (res.stderr) html += `<div class="jp-out-err">${escapeHtml(res.stderr)}</div>`;
     if (res.images && res.images.length) {
-      html += res.images.map(b64 => `<img class="jp-out-img" src="data:image/png;base64,${b64}" alt="Matplotlib Output" />`).join("");
+      html += res.images.map(b64 => `
+        <img class="jp-out-img" src="data:image/png;base64,${b64}" alt="Matplotlib Output" title="点击放大查看高清图表" onclick="openChartLightbox(this.src)" />
+        <div class="jp-out-img-tip">🔍 点击图表可放大查看（按 Esc 或点击空白处关闭）</div>`).join("");
     }
     if (!res.ok) {
       html += `<div class="jp-out-err">${escapeHtml(res.error)}</div>`;
@@ -464,3 +466,29 @@ class ClassicJupyterNotebook {
     }
   }
 }
+
+window.closeChartLightbox = function() {
+  const el = document.getElementById("jp-img-lightbox");
+  if (el) el.remove();
+};
+
+window.openChartLightbox = function(src) {
+  window.closeChartLightbox();
+  const overlay = document.createElement("div");
+  overlay.id = "jp-img-lightbox";
+  overlay.className = "jp-img-lightbox";
+  overlay.innerHTML = `
+    <div class="jp-img-lightbox-inner" onclick="event.stopPropagation()">
+      <div class="jp-img-lightbox-bar">
+        <span>📊 图表高清放大预览</span>
+        <button class="w98-btn sm" onclick="closeChartLightbox()">✕ 关闭 (Esc)</button>
+      </div>
+      <img src="${src}" alt="Zoomed Matplotlib Output" />
+    </div>`;
+  overlay.addEventListener("click", () => window.closeChartLightbox());
+  document.body.appendChild(overlay);
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") window.closeChartLightbox();
+});
