@@ -2,6 +2,16 @@
 const STUDY_RESOURCES = [
   {
     "cat": "考场打印参考手册",
+    "title": "【单张桌角速查】考场题干 → 库与函数 终极决策树（1 张双面 A4 黑白版 · 2 页）",
+    "desc": "遍历全部 37 道官方练习与 Q1–Q4 汇总：一眼分清 np.where(3参/1参) vs np.select vs .map vs 布尔筛选 vs if/elif，及读文件/统计/画图/OOP 全决策树",
+    "file": "IS5312_00_Decision_Tree_CheatSheet_BW.pdf",
+    "href": "resources/hardcopy/IS5312_00_Decision_Tree_CheatSheet_BW.pdf",
+    "ext": "PDF",
+    "size": "432.5 KB",
+    "hot": true
+  },
+  {
+    "cat": "考场打印参考手册",
     "title": "【推荐下单】全套黑白合订版 PDF（第一册+第二册 · 共 82 页 / 41 张双面 A4）",
     "desc": "单文件直接发打印店：含 32 页核心手册（原版 Q1–Q4 + Q1/Q2 深度剖析 + 推导式与二维嵌套专题 + 6 个数据文件原貌）+ 50 页 W6–W12 完整直白概念讲解、详注样例与官方全部 37 题",
     "file": "IS5312_ALL_IN_ONE_Print_Order_82p_BW.pdf",
