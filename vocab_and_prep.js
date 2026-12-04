@@ -36,7 +36,7 @@ const VOCAB_CARDS = [
 
 const EXAM_CHECKLIST = [
   { id: "ck1", text: "12月4日 09:00 上 Canvas 查考场教室与座位（LI-G600 / 3610 / 4208 / 4307 / 4400 / 4412）" },
-  { id: "ck2", text: "携带 CityU 学生证 + 纸质打印资料（开卷不限页数，严禁电子资料/手机）" },
+  { id: "ck2", text: "携带 CityU 实体学生证 + 纸质开卷资料（不限页数，严禁电子设备）+ 薄外套 + 黑/蓝签字笔 + 水" },
   { id: "ck3", text: "确认已提前提交 ≥10GB U 盘（考试现场领取使用）" },
   { id: "ck4", text: "19:00–19:20 进场启动 Anaconda → 只开 Jupyter Notebook → 跑 import numpy, pandas, matplotlib 确认环境正常" },
   { id: "ck5", text: "写代码全程使用英文输入法，避免中文全角逗号、括号、冒号导致 SyntaxError" },

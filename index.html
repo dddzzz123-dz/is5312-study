@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IS5312_Study_OS.exe — Windows 2000</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=20261203z" />
+  <link rel="stylesheet" href="styles.css?v=20261204a" />
 </head>
 <body>
   <!-- CLASSIC Y2K TEAL DESKTOP -->
@@ -37,6 +37,8 @@
           <button class="mb-item" id="open-notepad-btn" onclick="toggleNotepad()" title="打开随手笔记本（选中任意文字后右键可直接加入，支持语音输入）">📓 笔记本 (<span id="notes-count-badge">0</span>)</button>
           <span class="mb-sep"></span>
           <button class="mb-item" id="open-guide-btn" title="查看网站区域说明与快速上手指引">? 使用指引</button>
+          <span class="mb-sep"></span>
+          <button class="mb-item mb-exam-btn" id="open-exam-day-btn" title="查看 12月4日 考试日出行、文具与机房提醒">🎒 考试日提醒</button>
         </div>
         <div class="mb-right">
           <button class="mb-item" id="theme-toggle-btn" title="切换浅色 / 深色模式">🌙 深色</button>
@@ -434,16 +436,73 @@
     </div>
   </div>
 
+  <!-- EXAM-DAY REMINDER MODAL (RETURNING VISITORS ON EXAM DAY) -->
+  <div class="ms-overlay" id="exam-day-modal" role="dialog" aria-modal="true" aria-labelledby="ed-title">
+    <div class="ms-dialog ed-dialog">
+      <div class="ms-titlebar">
+        <span>🎒 12月4日 考试日出行 &amp; 机房提醒 — IS5312_Study_OS.exe</span>
+        <button class="win-ctrl-btn" id="ed-close-x" title="关闭 (Esc)">×</button>
+      </div>
+      <div class="ms-body ed-body">
+        <div class="ed-banner">
+          <div class="ed-title" id="ed-title">欢迎回来！今晚 19:00 进场，出门前快速核对这份清单 👇</div>
+          <div class="ed-sub" id="ed-countdown-sub">12月4日（周五）19:00 进场装机 · 19:20–21:30 正式机考 · 今日 09:00 起 Canvas 查考场座位</div>
+        </div>
+
+        <div class="ed-sections">
+          <div class="ed-sec">
+            <div class="ed-sec-h">🎒 出门必带（最容易忘的 4 样）</div>
+            <ul class="ed-list">
+              <li><b>CityU 实体学生证</b>：进机房核验身份必带。</li>
+              <li><b>一件薄外套</b>：机房冷气有时很足，坐满 2.5 小时别着凉。</li>
+              <li><b>纸质开卷资料</b>：装订手册 / 速查表 / 讲义（不限页数，严禁电子设备）。</li>
+              <li><b>一瓶水</b>：拧紧瓶盖放脚边，保持清醒好状态。</li>
+            </ul>
+          </div>
+
+          <div class="ed-sec">
+            <div class="ed-sec-h">✏️ 机考极简文具建议（桌面清爽最顺手）</div>
+            <ul class="ed-list">
+              <li><b>1–2 支黑/蓝签字笔 + 几张草稿纸</b>：签点名表、做完一小问 <code>(a)(b)(c)</code> 打勾防漏题、随手标切片下标（如 <code>0:6</code> / <code>5:8</code>）。</li>
+              <li><b>四色索引贴 + 抽杆文件夹（可选）</b>：给纸质手册贴标签秒翻 Q1–Q4；单页速查纸进场直接抽出来摊在键盘旁，一眼就能瞄到。</li>
+              <li><b>荧光笔/记号笔（可选）</b>：浅色标核心函数，深色圈易错红线；铅笔橡皮、涂改带、厚笔记本都不用带。</li>
+            </ul>
+          </div>
+
+          <div class="ed-sec ed-sec-warn">
+            <div class="ed-sec-h">💻 进场与交卷 3 个关键提醒</div>
+            <ul class="ed-list">
+              <li><b>19:00 进场先测环境</b>：只开 Jupyter Notebook，新建文件跑 <code>import numpy, pandas, matplotlib</code>，把数据文件和 <code>.ipynb</code> 放同一文件夹再读。</li>
+              <li><b>21:20 提前停笔收尾</b>：改名为 <code>YourNameStudentIDFinal</code>（<b>严禁空格</b>）→ <code>Kernel → Restart &amp; Run All</code> 确认 0 报错。</li>
+              <li><b>双份备份再离场</b>：<code>File → Download as → HTML</code>，把 <code>.html</code> 与 <code>.ipynb</code> 拷进 U 盘根目录并双击核对后再关机！</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ed-footer">
+          <label class="ed-dont-show">
+            <input type="checkbox" id="ed-dont-show-today" checked />
+            <span>今日不再自动弹出（可随时点顶栏「🎒 考试日提醒」重看）</span>
+          </label>
+          <div class="ms-actions">
+            <button class="w98-btn sm" id="ed-go-prep-btn">⚙️ 打开考前核对清单</button>
+            <button class="w98-btn sm primary" id="ed-ok-btn">✓ 记下啦，祝今晚顺利！</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="lessons_w1_w6.js?v=20261202b"></script>
   <script src="lessons_w7_w13.js?v=20261202f"></script>
   <script src="exercise_datasets.js?v=20261130d"></script>
   <script src="some_exercises.js?v=20261130d"></script>
   <script src="final_sample.js?v=20261202i"></script>
   <script src="resources_manifest.js?v=20261203z"></script>
-  <script src="vocab_and_prep.js?v=20261130d"></script>
+  <script src="vocab_and_prep.js?v=20261204a"></script>
   <script src="py_runner.js?v=20261201b"></script>
   <script src="jupyter_ui.js?v=20261203z"></script>
-  <script src="app.js?v=20261202k"></script>
+  <script src="app.js?v=20261204a"></script>
   <script src="notes_pad.js?v=20261201g"></script>
 </body>
 </html>

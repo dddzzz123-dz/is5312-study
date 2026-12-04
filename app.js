@@ -26,6 +26,7 @@ function defaultState() {
     splitLayout: {},
     shownMilestones: {},
     seenGuide: false,
+    seenExamDayNotice: "",
     darkMode: false
   };
 }
@@ -1735,8 +1736,8 @@ function getTrayCareInfo() {
   }
   if (days === 0) {
     return {
-      title: "⏰ 今晚就是期末机考",
-      msg: `距离 19:00 进场只剩 ${hours} 小时。出门前核对实体学生证、纸质开卷手册和笔，进场先测 import numpy, pandas, matplotlib，放平心态正常发挥。`
+      title: "🎒 今晚 19:00 期末机考提醒",
+      msg: `距 19:00 进场只剩 ${hours} 小时！出门必带：CityU 学生证、薄外套（机房冷气足）、纸质开卷资料、黑/蓝签字笔和水。点顶栏「🎒 考试日提醒」可看完整清单。`
     };
   }
   if (days <= 4) {
@@ -1775,6 +1776,51 @@ function maybeAutoShowTrayBalloon() {
     sessionStorage.setItem("is5312_tray_tip_shown", "1");
   } catch (e) {}
   showTrayBalloon(14000);
+}
+
+/* ==================== EXAM-DAY REMINDER MODAL (RETURNING VISITORS) ==================== */
+const EXAM_DAY_NOTICE_KEY = "2026-12-04";
+
+function isExamDayNoticeWindow() {
+  const now = new Date();
+  const start = new Date("2026-12-04T00:00:00+08:00");
+  const end = new Date("2026-12-04T21:30:00+08:00");
+  return now >= start && now <= end;
+}
+
+function openExamDayModal() {
+  closeStartMenu();
+  closeProgressMenu();
+  hideTrayBalloon();
+  const ov = document.getElementById("exam-day-modal");
+  if (!ov) return;
+  const sub = document.getElementById("ed-countdown-sub");
+  if (sub) {
+    const now = new Date();
+    const examDate = new Date("2026-12-04T19:00:00+08:00");
+    const diff = examDate - now;
+    if (diff > 0) {
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      sub.textContent = `距今晚 19:00 进场还有 ${h} 小时 ${m} 分钟 · 19:20–21:30 正式机考 · 今日 09:00 起 Canvas 查考场座位`;
+    } else {
+      sub.textContent = "12月4日（周五）19:00 进场装机 · 19:20–21:30 正式机考 · 祝今晚发挥顺利！";
+    }
+  }
+  const cb = document.getElementById("ed-dont-show-today");
+  if (cb) cb.checked = true;
+  ov.classList.add("open");
+}
+
+function closeExamDayModal(saveDismiss = true) {
+  const ov = document.getElementById("exam-day-modal");
+  if (!ov || !ov.classList.contains("open")) return;
+  ov.classList.remove("open");
+  const cb = document.getElementById("ed-dont-show-today");
+  if (saveDismiss && cb && cb.checked) {
+    state.seenExamDayNotice = EXAM_DAY_NOTICE_KEY;
+    saveState();
+  }
 }
 
 /* ==================== FONT SIZE & DRAGGABLE SPLITTERS ==================== */
@@ -2199,6 +2245,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Interactive User Guide controls
   document.getElementById("open-guide-btn").addEventListener("click", () => startGuide(0));
+  document.getElementById("open-exam-day-btn").addEventListener("click", () => openExamDayModal());
+  document.getElementById("ed-close-x").addEventListener("click", () => closeExamDayModal(true));
+  document.getElementById("ed-ok-btn").addEventListener("click", () => closeExamDayModal(true));
+  document.getElementById("ed-go-prep-btn").addEventListener("click", () => {
+    closeExamDayModal(true);
+    switchView("prep");
+  });
+  document.getElementById("exam-day-modal").addEventListener("click", e => {
+    if (e.target.id === "exam-day-modal") closeExamDayModal(true);
+  });
   document.getElementById("tour-close-btn").addEventListener("click", () => closeGuide(true));
   document.getElementById("tour-skip-btn").addEventListener("click", () => closeGuide(true));
   document.getElementById("tour-prev-btn").addEventListener("click", () => {
@@ -2210,7 +2266,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-      if (guideOpen) closeGuide(true);
+      const edModal = document.getElementById("exam-day-modal");
+      if (edModal && edModal.classList.contains("open")) closeExamDayModal(true);
+      else if (guideOpen) closeGuide(true);
       else if (isFocusMode) setFocusMode(false, true);
     }
   });
@@ -2226,9 +2284,12 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateTrayAndBadges, 30000);
   renderLearnView();
 
-  // Show interactive guide once for brand-new visitors; otherwise show subtle tray care tip
+  // Show interactive guide once for brand-new visitors;
+  // For returning visitors on Exam Day (2026-12-04), pop up the Exam-Day Reminder Modal once!
   if (!state.seenGuide) {
     setTimeout(() => startGuide(0), 220);
+  } else if (isExamDayNoticeWindow() && state.seenExamDayNotice !== EXAM_DAY_NOTICE_KEY) {
+    setTimeout(() => openExamDayModal(), 380);
   } else {
     setTimeout(() => maybeAutoShowTrayBalloon(), 1200);
   }
